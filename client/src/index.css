@@ -1,0 +1,16 @@
+:root {
+  --bg: #f4f5f7;
+  --card: #ffffff;
+  --text: #1c2a40;
+  --muted: #5f6f84;
+  --accent: #2a4b7c;
+  --danger: #c62828;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, 'Segoe UI', 'Malgun Gothic', sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  word-break: keep-all;
+}

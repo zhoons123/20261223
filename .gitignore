@@ -1,0 +1,9 @@
+node_modules
+dist
+dev-dist
+.env
+.env.*
+!.env.example
+secrets*
+.clasp.json
+.clasprc.json

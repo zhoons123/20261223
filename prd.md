@@ -1,0 +1,177 @@
+# PRD — ARKive+
+
+> 로스트아크 모험가 관리 서비스 (웹앱)
+> 작성일: 2026-12-29 · 중간발표: 2026-12-30 · 마무리: 2027-01-06 · 상태: 초안
+
+---
+
+## 1. 개요
+
+내 원정대의 숙제 · 골드 · 성장을 관리하고, 다른 모험가와 글 · 댓글 · 파티 모집으로 교류하는 웹앱.
+크롬 확장 프로그램 ARKive의 원정대 기능을 여러 사람이 함께 쓰는 서비스로 넓힌다.
+
+### 과제 조건 대응
+
+| 조건 | 이 프로젝트에서 |
+|---|---|
+| 프론트엔드 | React (Vite), Vercel 배포 |
+| 백엔드 | Google Apps Script 웹앱 (`doGet` · `doPost`) |
+| 데이터베이스 | Google Sheets — 시트 하나 = 테이블 하나 |
+| 필수 ① Gemini AI | AI 도우미 — 숙제 순서 · 성장 방향 추천 |
+| 필수 ② 구글 소셜 로그인 | ID 토큰을 Apps Script에서 검증하고 `Users`에 저장 |
+| 필수 ③ PWA | `vite-plugin-pwa`로 설치 · 기본 화면 캐시 |
+
+---
+
+## 2. 화면 구성
+
+| 화면 | 주소 | 내용 |
+|---|---|---|
+| 메인 대시보드 | `/` | 이번 주 숙제 진행률 · 예상 골드 · 최근 글 · 모집 중인 파티 · 안 읽은 알림 |
+| 내 원정대 | `/roster` | 캐릭터 등록 · 장비 정보 · 주간 숙제 체크 · 골드 계산 · 성장 기록 |
+| 모험가 찾기 | `/users` · `/users/:id` | 유저 검색, 프로필(원정대 구경 · 팔로우) |
+| 커뮤니티 | `/posts` · `/posts/:id` | 게시글 · 댓글 · 대댓글 · 좋아요 |
+| 파티 모집 | `/parties` · `/parties/:id` | 모집 글 · 참가 신청 · 신청자 수락/거절 |
+| AI 도우미 | `/ai` | 내 원정대를 바탕으로 한 성장 분석 · 숙제 추천 |
+| 알림 | `/notifications` | 댓글 · 파티 신청 · 신청 결과 · 새 팔로워 |
+
+로그인하지 않으면 로그인 화면만 보인다.
+
+---
+
+## 3. 기능과 우선순위
+
+**P0** = 중간발표(12/30) · **P1** = 1/4까지 · **P2** = 시간이 남으면
+
+| 순위 | 기능 | 완료 기준 |
+|---|---|---|
+| P0 | 구글 로그인 | 로그인하면 `Users`에 한 줄이 생기고, 다시 로그인해도 줄이 늘지 않는다 |
+| P0 | 원정대 등록 · 조회 | 대표 캐릭터 이름을 넣으면 원정대를 불러와 `Characters`에 저장하고 화면에 보인다 |
+| P0 | 날짜별 성장 저장 | 원정대를 불러올 때 그날 값을 `GrowthLogs`에 하루 한 줄 저장한다 (그래프는 P2) |
+| P1 | 주간 숙제 · 골드 | 레이드 체크, 이번 주 받은 골드 / 예상 골드, 수요일 06:00(KST) 초기화 |
+| P1 | Gemini 추천 | 내 원정대 정보로 추천을 받고, 실패하면 안내 문구가 나온다 |
+| P1 | 게시글 · 댓글 · 좋아요 | 쓰기 · 내 글 수정/삭제, 좋아요는 한 사람이 한 번 |
+| P1 | 파티 모집 · 신청 관리 | 신청 → 글쓴이가 수락/거절, 정원이 차면 자동 마감 |
+| P1 | 알림 | 댓글 · 파티 신청 · 신청 결과가 쌓이고 읽음 처리된다 |
+| P1 | PWA | 휴대폰 홈 화면에 설치되고 앱처럼 열린다 |
+| P2 | 모험가 찾기 · 원정대 구경 | 공개로 둔 원정대만 보인다 |
+| P2 | 팔로우 | 팔로우 / 취소, 새 팔로워 알림 |
+| P2 | 성장 기록 그래프 | `GrowthLogs`의 날짜별 아이템 레벨 · 전투력 |
+
+> 로스트아크 오픈 API는 **조회한 순간의 상태만** 준다. 성장 기록은 저장을 시작한 날부터만 쌓인다.
+
+---
+
+## 4. 데이터베이스 (Google Sheets)
+
+공통 규칙
+- 첫 줄은 열 이름. `id`는 서버가 `Utilities.getUuid()`로 만든다.
+- 시각은 ISO 문자열, 날짜는 `YYYY-MM-DD`, 기준은 KST.
+- 지운 글 · 댓글은 줄을 없애지 않고 `deletedAt`을 채운다 (대댓글과 알림이 가리키는 곳이 사라지지 않게).
+
+### 4.1 처음 설계한 시트 9개
+
+| 시트 | 저장할 데이터 | 열 |
+|---|---|---|
+| `Users` | 회원 정보 | `id` · `googleSub` · `email` · `nickname` · `picture` · `mainCharacter` · `bio` · `isPublic` · `createdAt` · `lastLoginAt` |
+| `Characters` | 유저별 캐릭터 | `id` · `userId` · `name` · `server` · `className` · `itemLevel` · `combatPower` · `image` · `detailJson` · `updatedAt` |
+| `Posts` | 게시글 | `id` · `userId` · `category` · `title` · `content` · `createdAt` · `updatedAt` · `deletedAt` |
+| `Comments` | 댓글 · 대댓글 | `id` · `targetType`(post/roster) · `targetId` · `parentId` · `userId` · `content` · `createdAt` · `deletedAt` |
+| `Likes` | 좋아요 | `id` · `postId` · `userId` · `createdAt` |
+| `Follows` | 팔로우 | `id` · `followerId` · `followingId` · `createdAt` |
+| `Parties` | 파티 모집 | `id` · `userId` · `raidId` · `title` · `content` · `minItemLevel` · `capacity` · `startAt` · `status`(open/closed) · `createdAt` · `deletedAt` |
+| `Applications` | 참가 신청 | `id` · `partyId` · `userId` · `characterId` · `message` · `status`(pending/accepted/rejected/canceled) · `createdAt` · `updatedAt` |
+| `Notifications` | 유저별 알림 | `id` · `userId`(받는 사람) · `actorId`(한 사람) · `type` · `targetType` · `targetId` · `isRead` · `createdAt` |
+
+### 4.2 기능에 필요해서 더한 시트 3개
+
+| 시트 | 왜 필요한가 | 열 |
+|---|---|---|
+| `Sessions` | 구글 ID 토큰은 약 1시간 뒤 만료된다. 로그인을 유지하고, 요청마다 구글에 다시 묻지 않으려고 | `tokenHash` · `userId` · `expiresAt` · `createdAt` |
+| `WeeklyChecks` | 주간 숙제 체크와 골드 계산을 저장할 곳이 위 9개에 없음 | `id` · `userId` · `characterId` · `weekStart` · `raidId` · `gold` · `checkedAt` |
+| `GrowthLogs` | 캐릭터별 성장 기록 (API에 과거 기록이 없음) | `id` · `characterId` · `date` · `itemLevel` · `combatPower` |
+
+### 4.3 중복 방지
+
+같은 조합은 한 줄만 있어야 한다. 쓰기 전에 `LockService`로 잠그고 확인한다.
+
+- `Users`: `googleSub` / `Characters`: `userId` + `name` / `Likes`: `postId` + `userId`
+- `Follows`: `followerId` + `followingId` / `Applications`: `partyId` + `userId`
+- `WeeklyChecks`: `characterId` + `weekStart` + `raidId` / `GrowthLogs`: `characterId` + `date`
+
+---
+
+## 5. 서버 (Apps Script)
+
+모든 요청은 `doPost` 하나로 받고 `action`으로 나눈다. `doGet`은 동작 확인용.
+
+```
+요청  { action: 'posts.list', session: '...', ...데이터 }
+응답  { ok: true, ... }  또는  { ok: false, code: 'UNAUTHORIZED', error: '안내 문구' }
+```
+
+- 요청의 `Content-Type`은 `text/plain` — `application/json`은 CORS 사전 요청이 생기는데 Apps Script가 응답하지 못한다.
+- `auth.login`만 구글 ID 토큰을 받는다. `tokeninfo`로 확인하고 `aud`가 내 Client ID인지 비교한 뒤 세션 토큰을 준다.
+
+| 묶음 | action |
+|---|---|
+| 로그인 | `auth.login` · `auth.me` · `auth.logout` |
+| 원정대 | `roster.sync` · `roster.list` · `checks.toggle` · `growth.list` |
+| 커뮤니티 | `posts.list/get/create/update/delete` · `comments.create/delete` · `likes.toggle` |
+| 파티 | `parties.list/get/create/close` · `applications.create/cancel/decide` |
+| 유저 | `users.search/get/updateMe` · `follows.toggle` |
+| 알림 · AI | `notifications.list/read` · `ai.recommend` |
+
+### 외부 API
+- **로스트아크 오픈 API**: 서버에서만 호출. `GET /characters/{이름}/siblings`, `GET /armories/characters/{이름}/profiles`. 1분 100회 제한이 있어 캐릭터 정보는 6시간 동안 다시 받지 않는다.
+- **Gemini API**: 서버에서만 호출. 한 사람이 하루에 부를 수 있는 횟수를 제한한다.
+
+---
+
+## 6. 보안 규칙
+
+1. Gemini 키 · 로스트아크 API 키는 Apps Script **스크립트 속성**에만 둔다. React 코드 · 커밋 · README · 스크린샷에 넣지 않는다.
+2. 스프레드시트는 **공유하지 않는다**(본인만). 이메일이 들어 있고, 앱은 Apps Script를 거쳐서만 읽고 쓴다.
+3. 누가 보낸 요청인지는 화면이 보낸 `userId`가 아니라 **세션으로 서버가 판단**한다. 수정 · 삭제 · 신청 수락은 주인인지 서버에서 확인한다.
+4. 다른 사람에게 주는 응답에 `email` · `googleSub`를 넣지 않는다.
+5. 유저가 쓴 글이 `=` · `+` · `-` · `@`로 시작하면 시트가 수식으로 실행할 수 있으므로 글자로 저장한다.
+6. 글자는 React 기본 방식으로만 그린다 (`dangerouslySetInnerHTML` 금지).
+7. 세션 토큰은 시트에 원래 값이 아니라 해시로 저장한다.
+
+스크립트 속성: `GOOGLE_CLIENT_ID` · `GEMINI_API_KEY` · `LOSTARK_API_KEY`
+React 환경 변수(공개돼도 되는 값만): `VITE_GAS_URL` · `VITE_GOOGLE_CLIENT_ID`
+
+스크립트는 `ARKive+` 시트에 붙여 만들어 시트 ID가 필요 없다. 따로 만들 때만 `SPREADSHEET_ID`를 스크립트 속성에 넣는다.
+
+---
+
+## 7. 폴더 구조 (예정)
+
+```
+ARKive-Plus/
+├─ client/    React (Vite) — Vercel 배포
+├─ server/    Apps Script (Code 진입점 · Auth 로그인 · Db 시트 · Setup 시트 만들기)
+└─ prd.md
+```
+
+---
+
+## 8. 일정
+
+| 날짜 | 할 일 |
+|---|---|
+| 12/29 | 기획서 · 시트 만들기 · 구글 로그인 |
+| **12/30** | **중간발표** — 로그인 → 원정대 불러오기 → 시트에 저장되는 흐름 시연 |
+| 12/31 | Gemini 첫 호출 · 주간 숙제와 골드 |
+| 1/4 | 커뮤니티 · 파티 모집 · 알림 · AI 화면 완성 |
+| 1/5 | PWA · (남으면) 모험가 찾기 · 팔로우 |
+| **1/6** | 최종 배포 · 통합 테스트 |
+
+---
+
+## 9. 미정 사항
+
+- [ ] 레이드별 골드 보상표 — 골드 계산에 필요 (난이도별로 나눌지도)
+- [ ] 원정대 공개 기본값 — 공개 / 비공개
+- [ ] 캐릭터 주인 확인 — API로는 본인 캐릭터인지 알 수 없어 남의 이름도 등록할 수 있다. 그대로 둘지, 같은 캐릭터는 한 명만 등록하게 할지
+- [ ] 다른 유저 원정대에 다는 댓글 — `Comments`의 `targetType`으로 자리는 마련해 둠, P1에 넣을지 P2로 둘지

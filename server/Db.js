@@ -1,0 +1,89 @@
+/** Google Sheets를 테이블처럼 쓰는 도우미. 시트 하나 = 테이블, 한 줄 = 데이터 한 건 (prd.md 4장) */
+
+const SCHEMA = {
+  Users: ["id", "googleSub", "email", "nickname", "picture", "mainCharacter", "bio", "isPublic", "createdAt", "lastLoginAt"],
+  Characters: ["id", "userId", "name", "server", "className", "itemLevel", "combatPower", "image", "detailJson", "updatedAt"],
+  Posts: ["id", "userId", "category", "title", "content", "createdAt", "updatedAt", "deletedAt"],
+  Comments: ["id", "targetType", "targetId", "parentId", "userId", "content", "createdAt", "deletedAt"],
+  Likes: ["id", "postId", "userId", "createdAt"],
+  Follows: ["id", "followerId", "followingId", "createdAt"],
+  Parties: ["id", "userId", "raidId", "title", "content", "minItemLevel", "capacity", "startAt", "status", "createdAt", "deletedAt"],
+  Applications: ["id", "partyId", "userId", "characterId", "message", "status", "createdAt", "updatedAt"],
+  Notifications: ["id", "userId", "actorId", "type", "targetType", "targetId", "isRead", "createdAt"],
+  Sessions: ["tokenHash", "userId", "expiresAt", "createdAt"],
+  WeeklyChecks: ["id", "userId", "characterId", "weekStart", "raidId", "gold", "checkedAt"],
+  GrowthLogs: ["id", "characterId", "date", "itemLevel", "combatPower"],
+};
+
+/** 이 스크립트가 붙어 있는 시트. 따로 만든 스크립트라면 스크립트 속성 SPREADSHEET_ID로 찾는다 */
+function getSpreadsheet() {
+  const id = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
+  const ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss) throw new AppError("CONFIG", "연결된 스프레드시트가 없어요.");
+  return ss;
+}
+
+function getTable(name) {
+  const sheet = getSpreadsheet().getSheetByName(name);
+  if (!sheet) throw new AppError("CONFIG", name + " 시트가 없어요. 편집기에서 setupDatabase를 실행해 주세요.");
+  return sheet;
+}
+
+/**
+ * 글자 앞에 '를 붙여 시트가 값을 바꾸지 못하게 한다.
+ * - =로 시작하는 글이 수식으로 실행되는 것을 막고
+ * - 21자리 구글 고유번호가 숫자로 바뀌어 뒷자리가 잘리는 것을 막는다
+ * 붙인 '는 읽을 때 나오지 않는다. 숫자는 계산할 수 있게 그대로 둔다.
+ */
+function toCell(value) {
+  if (value === undefined || value === null || value === "") return "";
+  return typeof value === "number" ? value : "'" + String(value);
+}
+
+/** 모든 줄을 객체로. _row는 시트의 줄 번호(고칠 때 씀) */
+function readRows(name) {
+  const sheet = getTable(name);
+  const columns = SCHEMA[name];
+  const count = sheet.getLastRow() - 1;
+  if (count < 1) return [];
+  return sheet.getRange(2, 1, count, columns.length).getValues().map((values, i) => {
+    const row = { _row: i + 2 };
+    columns.forEach((column, c) => { row[column] = values[c]; });
+    return row;
+  });
+}
+
+function findRow(name, test) {
+  return readRows(name).find(test) || null;
+}
+
+// 아래 세 함수는 줄 번호가 어긋나지 않게 withLock 안에서만 부른다
+
+function insertRow(name, data) {
+  getTable(name).appendRow(SCHEMA[name].map((column) => toCell(data[column])));
+}
+
+function updateRow(name, row, changes) {
+  const next = Object.assign({}, row, changes);
+  const columns = SCHEMA[name];
+  getTable(name).getRange(row._row, 1, 1, columns.length).setValues([columns.map((column) => toCell(next[column]))]);
+}
+
+function deleteRows(name, test) {
+  const sheet = getTable(name);
+  // 아래에서부터 지워야 위쪽 줄 번호가 밀리지 않는다
+  readRows(name).filter(test).reverse().forEach((row) => sheet.deleteRow(row._row));
+}
+
+/** 동시에 온 요청이 같은 줄을 두 번 만들거나 서로 덮어쓰지 않게 잠근다 */
+function withLock(work) {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw new AppError("BUSY", "요청이 몰리고 있어요. 잠시 후 다시 시도해 주세요.");
+  try {
+    const result = work();
+    SpreadsheetApp.flush(); // 잠금을 풀기 전에 시트에 확실히 쓴다
+    return result;
+  } finally {
+    lock.releaseLock();
+  }
+}
