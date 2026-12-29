@@ -105,6 +105,11 @@ function Roster({ onExpired }) {
       )}
 
       {alert}
+      {roster.missing > 0 && (
+        <p className="notice" role="status">
+          요청이 많아 {roster.missing}명의 전투력과 모습은 새로 받지 못했어요. 1분 뒤에 새로고침해 주세요.
+        </p>
+      )}
 
       <ul className="characters">
         {characters.map((c) => (

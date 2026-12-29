@@ -123,7 +123,7 @@
 | 알림 · AI | `notifications.list/read` · `ai.recommend` |
 
 ### 외부 API
-- **로스트아크 오픈 API**: 서버에서만 호출. `GET /characters/{이름}/siblings`, `GET /armories/characters/{이름}/profiles`. 모든 회원이 키 하나(1분 100회)를 나눠 쓴다. 저장한 지 6시간이 지났을 때만 저절로 다시 받고, 새로고침은 한 사람이 1분에 한 번. 전투력 · 모습은 아이템 레벨 상위 20명만 받는다.
+- **로스트아크 오픈 API**: 서버에서만 호출. `GET /characters/{이름}/siblings`, `GET /armories/characters/{이름}/profiles`. 모든 회원이 키 하나(1분 100회)를 나눠 쓴다. 저장한 지 6시간이 지났을 때만 저절로 다시 받고, 새로고침은 한 사람이 1분에 한 번. 전투력 · 모습은 모든 캐릭터를 받고, 한도에 걸려 못 받은 캐릭터가 있으면 몇 명인지 알려 준다.
 - **Gemini API**: 서버에서만 호출. 한 사람이 하루에 부를 수 있는 횟수를 제한한다.
 
 ---

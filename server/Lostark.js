@@ -1,10 +1,12 @@
 /** 로스트아크 오픈 API 호출. 키는 스크립트 속성 LOSTARK_API_KEY에만 둔다 */
 
 const LOSTARK_BASE = "https://developer-lostark.game.onstove.com";
-// 모든 회원이 키 하나(1분 100회)를 나눠 쓰므로, 전투력 · 모습은 레벨 높은 캐릭터만 받는다
-const MAX_PROFILES = 20;
 
-/** 원정대 전체. 아이템 레벨 높은 순. 전투력 · 모습을 받지 못한 캐릭터는 profile이 null */
+/**
+ * 원정대 전체. 아이템 레벨 높은 순.
+ * 모든 회원이 키 하나(1분 100회)를 나눠 써서 일부 캐릭터의 전투력 · 모습은 못 받을 수 있다.
+ * 그런 캐릭터는 profile이 null이고 failed가 true다.
+ */
 function fetchRoster(mainCharacter) {
   const res = lostarkFetchAll(["/characters/" + encodeURIComponent(mainCharacter) + "/siblings"])[0];
   assertLostarkOk(res);
@@ -20,18 +22,21 @@ function fetchRoster(mainCharacter) {
       className: String(c.CharacterClassName || ""),
       itemLevel: toNumber(c.ItemAvgLevel) || 0,
       profile: null,
+      failed: false,
     }))
     .sort((a, b) => b.itemLevel - a.itemLevel);
 
-  const targets = roster.slice(0, MAX_PROFILES);
-  lostarkFetchAll(targets.map((c) => "/armories/characters/" + encodeURIComponent(c.name) + "/profiles"))
+  lostarkFetchAll(roster.map((c) => "/armories/characters/" + encodeURIComponent(c.name) + "/profiles"))
     .forEach((profileRes, i) => {
       // 한 명을 못 받아도 원정대 전체를 실패로 만들지 않는다
-      if (profileRes.getResponseCode() !== 200) return;
+      if (profileRes.getResponseCode() !== 200) {
+        roster[i].failed = true;
+        return;
+      }
       const profile = JSON.parse(profileRes.getContentText() || "null");
       if (!profile) return;
       const image = String(profile.CharacterImage || "");
-      targets[i].profile = {
+      roster[i].profile = {
         combatPower: toNumber(profile.CombatPower),
         image: image.indexOf("https://") === 0 ? image : "",
       };

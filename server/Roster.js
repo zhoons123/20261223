@@ -22,7 +22,8 @@ function syncRoster(body, user) {
     // 기다리는 동안 회원 줄 번호가 바뀌었을 수 있어 다시 찾는다
     updateRow("Users", findRow("Users", (row) => row.id === user.id), { mainCharacter });
   });
-  return { mainCharacter, characters: listCharacters(user.id) };
+  // missing: 이번에 전투력 · 모습을 못 받은 캐릭터 수
+  return { mainCharacter, characters: listCharacters(user.id), missing: roster.filter((c) => c.failed).length };
 }
 
 function getRoster(body, user) {
