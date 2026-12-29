@@ -1,0 +1,261 @@
+.community {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.community h1 {
+  margin: 0 0 16px;
+  font-size: 26px;
+  overflow-wrap: anywhere;
+}
+
+.community h2 {
+  margin: 28px 0 12px;
+  font-size: 20px;
+}
+
+.community p {
+  margin: 0 0 12px;
+}
+
+.community .muted {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.community > p > a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.community-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.community-head h1 {
+  margin: 0;
+}
+
+.button {
+  padding: 10px 20px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs,
+.pages,
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tabs {
+  margin-bottom: 14px;
+}
+
+.tabs a,
+.pages a {
+  padding: 7px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tabs a[aria-current] {
+  color: #fff;
+  background: var(--accent);
+}
+
+.pages {
+  align-items: center;
+  justify-content: center;
+  margin-top: 20px;
+}
+
+.posts,
+.comments,
+.comments ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.posts,
+.post,
+.post-form,
+.empty {
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.posts {
+  overflow: hidden;
+}
+
+.posts li + li {
+  border-top: 1px solid #c9d0da;
+}
+
+.posts a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 4px 10px;
+  align-items: center;
+  padding: 14px 18px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.posts a:hover {
+  background: var(--bg);
+}
+
+.posts a:focus-visible {
+  outline-offset: -3px;
+}
+
+.posts strong {
+  overflow: hidden;
+  font-size: 17px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.posts .muted {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+
+.tag {
+  justify-self: start;
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.community .empty {
+  padding: 40px 20px;
+  text-align: center;
+}
+
+.post,
+.post-form {
+  margin-bottom: 16px;
+  padding: 20px;
+}
+
+.post h1 {
+  margin: 10px 0 4px;
+}
+
+.content {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.post > .content {
+  margin: 20px 0;
+  font-size: 17px;
+}
+
+.post-actions,
+.comment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.owner {
+  margin-left: auto;
+}
+
+.community button.text {
+  padding: 6px 8px;
+  color: var(--accent);
+  background: none;
+}
+
+.community button.danger {
+  color: var(--danger);
+}
+
+.confirm {
+  white-space: nowrap;
+}
+
+.post-form,
+.comment-form {
+  display: grid;
+  gap: 8px;
+}
+
+.post-form label {
+  font-weight: 700;
+}
+
+.community input,
+.community select,
+.community textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid #8c99ab;
+  border-radius: 8px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+  line-height: 1.5;
+}
+
+.community select {
+  width: auto;
+  justify-self: start;
+}
+
+.community textarea {
+  resize: vertical;
+}
+
+.comments {
+  margin-top: 16px;
+}
+
+.comments li {
+  padding: 14px 0 8px;
+  border-top: 1px solid #c9d0da;
+}
+
+.comments ul {
+  margin: 8px 0 0 12px;
+  padding-left: 16px;
+  border-left: 3px solid #c9d0da;
+}
+
+.comments ul li:first-child {
+  border-top: 0;
+}
+
+.community .comment-head,
+.comments .content {
+  margin-bottom: 4px;
+}
+
+.comment-actions {
+  margin-left: -8px;
+}
