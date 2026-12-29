@@ -1,0 +1,82 @@
+.home {
+  max-width: 1100px;
+}
+
+.home .community-head {
+  margin: 28px 0 12px;
+}
+
+.home .community-head h2 {
+  margin: 0;
+}
+
+.home .community-head a,
+.home .empty a {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.home-notice {
+  display: block;
+  padding: 12px 18px;
+  border-radius: 12px;
+  color: #fff;
+  background: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.home-card {
+  padding: 18px;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.home-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.home-progress progress {
+  flex: 1 1 200px;
+  height: 14px;
+  accent-color: var(--done);
+}
+
+.home-card ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 12px 24px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-card li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding-top: 10px;
+  border-top: 1px solid #c9d0da;
+}
+
+.home-card li .muted {
+  grid-column: 1 / -1;
+}
+
+.home-card .finished b {
+  color: var(--done);
+}
+
+.home-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr));
+  gap: 0 24px;
+}
+
+.home-columns section {
+  min-width: 0;
+}

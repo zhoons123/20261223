@@ -53,7 +53,8 @@
   font-weight: 700;
 }
 
-.roster-form input {
+.roster-form input,
+.picker-box > input {
   flex: 1 1 200px;
   min-width: 0;
   padding: 10px 12px;
@@ -97,14 +98,104 @@
 }
 
 .characters li {
+  position: relative;
   overflow: hidden;
   border: 2px solid var(--accent);
   border-radius: 12px;
   background: var(--card);
 }
 
+.characters .selected {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
 .summary {
+  position: relative;
   display: flex;
+}
+
+/* 이름 버튼을 카드 위쪽 전체로 넓혀 어디를 눌러도 선택되게 한다 */
+.pick {
+  overflow: hidden;
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  background: none;
+  font-weight: 700;
+  text-overflow: ellipsis;
+}
+
+.pick::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.pick:focus-visible {
+  outline: none;
+}
+
+.pick:focus-visible::after,
+.pick:hover::after {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+
+/* 왕관: 카드에 올렸을 때만 보이고, 대표 캐릭터에는 늘 보인다 */
+.crown {
+  position: absolute;
+  z-index: 1;
+  top: 4px;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  padding: 7px;
+  background: none;
+  opacity: 0;
+}
+
+.crown svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke: #a87400;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.characters li:hover .crown,
+.crown:focus-visible,
+.crown[aria-pressed='true'] {
+  opacity: 1;
+}
+
+.crown:hover {
+  background: #fbf0d3;
+}
+
+.crown:hover svg {
+  fill: #f3cf73;
+}
+
+.crown[aria-pressed='true'] {
+  background: none;
+  cursor: default;
+}
+
+.crown[aria-pressed='true'] svg {
+  fill: #e9b530;
+}
+
+/* 손가락으로 쓰는 기기에는 호버가 없다 */
+@media (hover: none) {
+  .crown {
+    opacity: 1;
+  }
+}
+
+/* 서버와 직업 글자가 왕관 밑으로 들어가지 않게 한다 */
+.characters li:has(.crown) .info > .muted:first-child {
+  padding-right: 24px;
 }
 
 .raids {

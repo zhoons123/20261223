@@ -26,6 +26,18 @@ function syncRoster(body, user) {
   return Object.assign(rosterView(user.id, mainCharacter), { missing: roster.filter((c) => c.failed).length });
 }
 
+/** 원정대에 이미 있는 캐릭터를 대표로 정한다. 다른 회원에게는 이 이름으로 보인다 */
+function setMainCharacter(body, user) {
+  const mainCharacter = withLock(() => {
+    const character = findRow("Characters", (row) => row.id === body.characterId && row.userId === user.id);
+    if (!character) throw new AppError("NOT_FOUND", "내 원정대에 없는 캐릭터예요.");
+    updateRow("Users", findRow("Users", (row) => row.id === user.id), { mainCharacter: character.name });
+    return character.name;
+  });
+  keepAdvice(user.id, user.mainCharacter, mainCharacter);
+  return { mainCharacter };
+}
+
 function getRoster(body, user) {
   return rosterView(user.id, user.mainCharacter);
 }
@@ -39,6 +51,7 @@ function rosterView(userId, mainCharacter) {
     resetAt,
     clearLimit: WEEKLY_CLEARS_PER_CHARACTER,
     characters: attachRaids(userId, listCharacters(userId), weekStart),
+    advice: lastAdvice(userId, mainCharacter),
   };
 }
 
