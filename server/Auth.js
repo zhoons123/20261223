@@ -93,7 +93,8 @@ function createSession(userId) {
 }
 
 function hashToken(token) {
-  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(token));
+  // 문자셋을 정하지 않으면 한글이 모두 ?로 바뀌어, 글자 수가 같은 이름의 해시가 같아진다
+  const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(token), Utilities.Charset.UTF_8);
   return bytes.map((b) => ((b + 256) % 256).toString(16).padStart(2, "0")).join("");
 }
 
