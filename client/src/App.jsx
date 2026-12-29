@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { GoogleLogin, googleLogout } from '@react-oauth/google'
 import { fetchMe, hasSession, login, logout } from './api'
+import Roster from './Roster'
 import './App.css'
 
 function App() {
@@ -43,12 +44,34 @@ function App() {
     }
   }
 
+  // 쓰는 중에 로그인이 만료되면 로그인 화면으로 돌려보낸다
+  const handleExpired = useCallback((message) => {
+    setUser(null)
+    setError(message)
+  }, [])
+
   const handleLogout = async () => {
     setBusy(true)
     await logout()
     googleLogout()
     setUser(null)
     setBusy(false)
+  }
+
+  if (status === 'ready' && user) {
+    return (
+      <>
+        <header className="topbar">
+          <strong className="brand">ARKive+</strong>
+          {user.picture && <img src={user.picture} alt="" className="avatar" referrerPolicy="no-referrer" />}
+          <span className="name">{user.nickname}</span>
+          <button className="ghost" onClick={handleLogout} disabled={busy}>
+            {busy ? '로그아웃 중…' : '로그아웃'}
+          </button>
+        </header>
+        <Roster onExpired={handleExpired} />
+      </>
+    )
   }
 
   return (
@@ -62,18 +85,7 @@ function App() {
 
         {status === 'offline' && <button onClick={retry}>다시 시도</button>}
 
-        {status === 'ready' && user && (
-          <>
-            {user.picture && <img src={user.picture} alt="" className="avatar" referrerPolicy="no-referrer" />}
-            <p className="name">{user.nickname}</p>
-            <p className="email">{user.email}</p>
-            <button onClick={handleLogout} disabled={busy}>
-              {busy ? '로그아웃 중…' : '로그아웃'}
-            </button>
-          </>
-        )}
-
-        {status === 'ready' && !user && (
+        {status === 'ready' && (
           <>
             <p>구글 계정으로 시작하세요.</p>
             {busy ? (

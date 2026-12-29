@@ -57,10 +57,22 @@ function findRow(name, test) {
   return readRows(name).find(test) || null;
 }
 
-// 아래 세 함수는 줄 번호가 어긋나지 않게 withLock 안에서만 부른다
+// 아래 함수들은 줄 번호가 어긋나지 않게 withLock 안에서만 부른다
 
 function insertRow(name, data) {
   getTable(name).appendRow(SCHEMA[name].map((column) => toCell(data[column])));
+}
+
+/** 여러 줄을 한 번에 넣는다. 한 줄씩 넣으면 캐릭터가 많을 때 오래 걸린다 */
+function insertRows(name, list) {
+  if (list.length === 0) return;
+  const sheet = getTable(name);
+  const columns = SCHEMA[name];
+  const start = sheet.getLastRow() + 1;
+  const missing = start + list.length - 1 - sheet.getMaxRows();
+  if (missing > 0) sheet.insertRowsAfter(sheet.getMaxRows(), missing);
+  sheet.getRange(start, 1, list.length, columns.length)
+    .setValues(list.map((data) => columns.map((column) => toCell(data[column]))));
 }
 
 function updateRow(name, row, changes) {

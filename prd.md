@@ -65,7 +65,7 @@
 ## 4. 데이터베이스 (Google Sheets)
 
 공통 규칙
-- 첫 줄은 열 이름. `id`는 서버가 `Utilities.getUuid()`로 만든다.
+- 첫 줄은 열 이름. `id`는 서버가 `Utilities.getUuid()`로 만든다. `Characters`만 회원 + 이름으로 늘 같은 `id`를 만들어, 다시 등록해도 성장 기록이 이어진다.
 - 시각은 ISO 문자열, 날짜는 `YYYY-MM-DD`, 기준은 KST.
 - 지운 글 · 댓글은 줄을 없애지 않고 `deletedAt`을 채운다 (대댓글과 알림이 가리키는 곳이 사라지지 않게).
 
@@ -123,7 +123,7 @@
 | 알림 · AI | `notifications.list/read` · `ai.recommend` |
 
 ### 외부 API
-- **로스트아크 오픈 API**: 서버에서만 호출. `GET /characters/{이름}/siblings`, `GET /armories/characters/{이름}/profiles`. 1분 100회 제한이 있어 캐릭터 정보는 6시간 동안 다시 받지 않는다.
+- **로스트아크 오픈 API**: 서버에서만 호출. `GET /characters/{이름}/siblings`, `GET /armories/characters/{이름}/profiles`. 모든 회원이 키 하나(1분 100회)를 나눠 쓴다. 저장한 지 6시간이 지났을 때만 저절로 다시 받고, 새로고침은 한 사람이 1분에 한 번. 전투력 · 모습은 아이템 레벨 상위 20명만 받는다.
 - **Gemini API**: 서버에서만 호출. 한 사람이 하루에 부를 수 있는 횟수를 제한한다.
 
 ---
@@ -150,7 +150,7 @@ React 환경 변수(공개돼도 되는 값만): `VITE_GAS_URL` · `VITE_GOOGLE_
 ```
 ARKive-Plus/
 ├─ client/    React (Vite) — Vercel 배포
-├─ server/    Apps Script (Code 진입점 · Auth 로그인 · Db 시트 · Setup 시트 만들기)
+├─ server/    Apps Script (Code 진입점 · Auth 로그인 · Db 시트 · Setup 시트 만들기 · Lostark 게임 API · Roster 원정대)
 └─ prd.md
 ```
 

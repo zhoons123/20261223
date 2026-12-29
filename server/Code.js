@@ -14,6 +14,8 @@ const PUBLIC_ACTIONS = {
 const USER_ACTIONS = {
   "auth.me": (body, user) => ({ user: toMyProfile(user) }),
   "auth.logout": (body) => logout(body.session),
+  "roster.list": getRoster,
+  "roster.sync": syncRoster,
 };
 
 /** 화면에 그대로 보여 줘도 되는 오류 */

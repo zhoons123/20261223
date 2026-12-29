@@ -46,6 +46,9 @@ export async function fetchMe() {
   return (await callApi('auth.me')).user
 }
 
+export const fetchRoster = () => callApi('roster.list')
+export const syncRoster = (mainCharacter) => callApi('roster.sync', { mainCharacter })
+
 /** 서버에 닿지 못해도 이 브라우저에서는 로그아웃한다 */
 export async function logout() {
   try {
