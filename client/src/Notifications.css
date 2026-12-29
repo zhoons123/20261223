@@ -1,0 +1,40 @@
+.notices {
+  overflow: hidden;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  background: #fff;
+  list-style: none;
+}
+
+.notices li + li {
+  border-top: 1px solid #c9d0da;
+}
+
+.notices li > * {
+  display: grid;
+  gap: 4px;
+  justify-items: start;
+  padding: 14px 18px;
+  border-left: 5px solid transparent;
+  color: var(--text);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.notices strong {
+  font-weight: 500;
+}
+
+.notices a:hover {
+  background: var(--bg);
+}
+
+.notices .unread > * {
+  border-left-color: var(--accent);
+}
+
+.notices .unread strong {
+  font-weight: 700;
+}
