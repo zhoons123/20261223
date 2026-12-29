@@ -44,6 +44,31 @@ function fetchRoster(mainCharacter) {
   return roster;
 }
 
+/** 캐릭터 한 명의 프로필. 게임에서 비공개이거나 없는 항목은 빈 값이다 */
+function fetchCharacter(name) {
+  const res = lostarkFetchAll(["/armories/characters/" + encodeURIComponent(name) + "/profiles"])[0];
+  assertLostarkOk(res);
+  const profile = JSON.parse(res.getContentText() || "null");
+  if (!profile) throw new AppError("NOT_FOUND", "캐릭터를 찾지 못했어요. 이름을 확인해 주세요.");
+  const image = String(profile.CharacterImage || "");
+  // 칭호에는 그림 태그가 섞여 올 수 있다
+  const text = (value) => String(value || "").replace(/<[^>]*>/g, "").trim();
+  return {
+    name: text(profile.CharacterName) || name,
+    server: text(profile.ServerName),
+    className: text(profile.CharacterClassName),
+    itemLevel: toNumber(profile.ItemAvgLevel),
+    combatPower: toNumber(profile.CombatPower),
+    characterLevel: toNumber(profile.CharacterLevel),
+    expeditionLevel: toNumber(profile.ExpeditionLevel),
+    title: text(profile.Title),
+    guild: text(profile.GuildName),
+    town: text(profile.TownName),
+    image: image.indexOf("https://") === 0 ? image : "",
+    stats: (Array.isArray(profile.Stats) ? profile.Stats : []).map((stat) => ({ type: text(stat.Type), value: text(stat.Value) })),
+  };
+}
+
 function lostarkFetchAll(paths) {
   const key = PropertiesService.getScriptProperties().getProperty("LOSTARK_API_KEY");
   if (!key) throw new AppError("CONFIG", "서버의 스크립트 속성에 LOSTARK_API_KEY가 없어요.");
