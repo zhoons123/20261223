@@ -7,7 +7,7 @@ const SCHEMA = {
   Comments: ["id", "targetType", "targetId", "parentId", "userId", "content", "createdAt", "deletedAt"],
   Likes: ["id", "postId", "userId", "createdAt"],
   Follows: ["id", "followerId", "followingId", "createdAt"],
-  Parties: ["id", "userId", "raidId", "title", "content", "minItemLevel", "capacity", "startAt", "status", "createdAt", "deletedAt"],
+  Parties: ["id", "userId", "raidId", "title", "content", "minItemLevel", "capacity", "startAt", "status", "createdAt", "deletedAt", "characterId", "characterName", "minCombatPower"],
   Applications: ["id", "partyId", "userId", "characterId", "message", "status", "createdAt", "updatedAt"],
   Notifications: ["id", "userId", "actorId", "type", "targetType", "targetId", "isRead", "createdAt"],
   Sessions: ["tokenHash", "userId", "expiresAt", "createdAt"],
@@ -15,11 +15,17 @@ const SCHEMA = {
   GrowthLogs: ["id", "characterId", "date", "itemLevel", "combatPower"],
 };
 
+// 요청 하나를 처리하는 동안만 쓴다. 같은 시트를 여러 번 읽지 않게 한다
+let openedSpreadsheet = null;
+let readCache = {};
+
 /** 이 스크립트가 붙어 있는 시트. 따로 만든 스크립트라면 스크립트 속성 SPREADSHEET_ID로 찾는다 */
 function getSpreadsheet() {
+  if (openedSpreadsheet) return openedSpreadsheet;
   const id = PropertiesService.getScriptProperties().getProperty("SPREADSHEET_ID");
   const ss = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
   if (!ss) throw new AppError("CONFIG", "연결된 스프레드시트가 없어요.");
+  openedSpreadsheet = ss;
   return ss;
 }
 
@@ -42,6 +48,11 @@ function toCell(value) {
 
 /** 모든 줄을 객체로. _row는 시트의 줄 번호(고칠 때 씀) */
 function readRows(name) {
+  if (!readCache[name]) readCache[name] = readSheet(name);
+  return readCache[name];
+}
+
+function readSheet(name) {
   const sheet = getTable(name);
   const columns = SCHEMA[name];
   const count = sheet.getLastRow() - 1;
@@ -60,12 +71,14 @@ function findRow(name, test) {
 // 아래 함수들은 줄 번호가 어긋나지 않게 withLock 안에서만 부른다
 
 function insertRow(name, data) {
+  delete readCache[name];
   getTable(name).appendRow(SCHEMA[name].map((column) => toCell(data[column])));
 }
 
 /** 여러 줄을 한 번에 넣는다. 한 줄씩 넣으면 캐릭터가 많을 때 오래 걸린다 */
 function insertRows(name, list) {
   if (list.length === 0) return;
+  delete readCache[name];
   const sheet = getTable(name);
   const columns = SCHEMA[name];
   const start = sheet.getLastRow() + 1;
@@ -76,21 +89,40 @@ function insertRows(name, list) {
 }
 
 function updateRow(name, row, changes) {
+  delete readCache[name];
   const next = Object.assign({}, row, changes);
   const columns = SCHEMA[name];
   getTable(name).getRange(row._row, 1, 1, columns.length).setValues([columns.map((column) => toCell(next[column]))]);
+}
+
+/** 여러 줄에 같은 변경을 한 번에 쓴다. 사이에 있는 줄은 읽은 값 그대로 다시 쓴다 */
+function updateRows(name, rows, changes) {
+  if (rows.length === 0) return;
+  const columns = SCHEMA[name];
+  const targets = {};
+  rows.forEach((row) => { targets[row._row] = true; });
+  const first = Math.min.apply(null, rows.map((row) => row._row));
+  const last = Math.max.apply(null, rows.map((row) => row._row));
+  const values = readRows(name)
+    .filter((row) => row._row >= first && row._row <= last)
+    .map((row) => (targets[row._row] ? Object.assign({}, row, changes) : row))
+    .map((row) => columns.map((column) => toCell(row[column])));
+  delete readCache[name];
+  getTable(name).getRange(first, 1, values.length, columns.length).setValues(values);
 }
 
 function deleteRows(name, test) {
   const sheet = getTable(name);
   // 아래에서부터 지워야 위쪽 줄 번호가 밀리지 않는다
   readRows(name).filter(test).reverse().forEach((row) => sheet.deleteRow(row._row));
+  delete readCache[name];
 }
 
 /** 동시에 온 요청이 같은 줄을 두 번 만들거나 서로 덮어쓰지 않게 잠근다 */
 function withLock(work) {
   const lock = LockService.getScriptLock();
   if (!lock.tryLock(10000)) throw new AppError("BUSY", "요청이 몰리고 있어요. 잠시 후 다시 시도해 주세요.");
+  readCache = {}; // 기다리는 동안 다른 요청이 바꿨을 수 있다
   try {
     const result = work();
     SpreadsheetApp.flush(); // 잠금을 풀기 전에 시트에 확실히 쓴다

@@ -1,3 +1,5 @@
+import { clearSaved, saveLocal } from './cache'
+
 const GAS_URL = import.meta.env.VITE_GAS_URL
 const SESSION_KEY = 'arkive-plus-session'
 
@@ -10,7 +12,16 @@ export class ApiError extends Error {
 }
 
 export const hasSession = () => Boolean(localStorage.getItem(SESSION_KEY))
-export const clearSession = () => localStorage.removeItem(SESSION_KEY)
+export const clearSession = () => {
+  localStorage.removeItem(SESSION_KEY)
+  clearSaved()
+}
+
+/** 다음에 열 때 바로 보여 줄 이름과 사진. 이메일은 저장하지 않는다 */
+const rememberUser = (user) => {
+  if (hasSession()) saveLocal('user', { nickname: user.nickname, picture: user.picture })
+  return user
+}
 
 /** Apps Script는 CORS 사전 요청에 답하지 못해서 text/plain으로 보낸다 */
 export async function callApi(action, data = {}) {
@@ -38,16 +49,20 @@ export async function callApi(action, data = {}) {
 /** 구글 ID 토큰은 약 1시간 뒤 만료되므로, 서버가 준 세션을 저장해 로그인을 유지한다 */
 export async function login(token) {
   const { user, session } = await callApi('auth.login', { token })
+  clearSaved()
   localStorage.setItem(SESSION_KEY, session)
-  return user
+  return rememberUser(user)
 }
 
 export async function fetchMe() {
-  return (await callApi('auth.me')).user
+  return rememberUser((await callApi('auth.me')).user)
 }
 
 export const fetchRoster = () => callApi('roster.list')
 export const setCheck = (check) => callApi('checks.set', check)
+export const fetchAdvice = (characters) => callApi('ai.recommend', { characters })
+export const searchCharacter = (name) => callApi('characters.search', { name })
+export const setMainCharacter = (characterId) => callApi('roster.setMain', { characterId })
 export const syncRoster = (mainCharacter) => callApi('roster.sync', { mainCharacter })
 
 /** 서버에 닿지 못해도 이 브라우저에서는 로그아웃한다 */

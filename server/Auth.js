@@ -2,6 +2,7 @@
 
 const ALLOWED_ISSUERS = ["accounts.google.com", "https://accounts.google.com"];
 const SESSION_DAYS = 14;
+const SESSION_CACHE_SECONDS = 60 * 60; // 요청마다 Sessions 시트를 읽지 않게 한다
 
 /** 구글 ID 토큰을 확인하고 회원으로 저장한 뒤 세션을 준다 */
 function login(idToken) {
@@ -15,6 +16,7 @@ function login(idToken) {
 function logout(session) {
   const tokenHash = hashToken(session);
   withLock(() => deleteRows("Sessions", (row) => row.tokenHash === tokenHash));
+  CacheService.getScriptCache().remove("session:" + tokenHash);
   return {};
 }
 
@@ -22,9 +24,14 @@ function logout(session) {
 function requireUser(session) {
   if (!session) throw new AppError("UNAUTHORIZED", "로그인이 필요해요.");
   const tokenHash = hashToken(session);
-  const found = findRow("Sessions", (row) => row.tokenHash === tokenHash);
+  const cache = CacheService.getScriptCache();
+  const cached = JSON.parse(cache.get("session:" + tokenHash) || "null");
+  const found = cached || findRow("Sessions", (row) => row.tokenHash === tokenHash);
   if (!found || new Date(found.expiresAt).getTime() <= Date.now()) {
     throw new AppError("UNAUTHORIZED", "로그인이 만료됐어요. 다시 로그인해 주세요.");
+  }
+  if (!cached) {
+    cache.put("session:" + tokenHash, JSON.stringify({ userId: found.userId, expiresAt: found.expiresAt }), SESSION_CACHE_SECONDS);
   }
   const user = findRow("Users", (row) => row.id === found.userId);
   if (!user) throw new AppError("UNAUTHORIZED", "회원 정보를 찾지 못했어요. 다시 로그인해 주세요.");
