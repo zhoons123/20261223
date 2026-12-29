@@ -15,6 +15,12 @@ function setupDatabase() {
     }
     // 열 순서가 다르면 엉뚱한 칸에 저장되므로 고치지 않고 알린다
     const header = sheet.getRange(1, 1, 1, columns.length).getValues()[0];
+    const known = header.filter((column) => column !== "").length;
+    // 설계에 열이 늘었으면 뒤에 이름만 더한다
+    if (known < columns.length && header.slice(0, known).join("|") === columns.slice(0, known).join("|")) {
+      sheet.getRange(1, known + 1, 1, columns.length - known).setValues([columns.slice(known)]).setFontWeight("bold");
+      return;
+    }
     if (header.join("|") !== columns.join("|")) {
       throw new Error(name + " 시트의 첫 줄이 설계와 달라요. 확인해 주세요: " + columns.join(", "));
     }

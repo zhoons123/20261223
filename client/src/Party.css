@@ -1,0 +1,134 @@
+.party-line {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.state {
+  color: var(--muted);
+}
+
+.state.open {
+  color: var(--done);
+}
+
+.badge {
+  padding: 1px 8px;
+  border-radius: 6px;
+  color: #fff;
+  background: var(--accent);
+  font-size: 13px;
+}
+
+.choice {
+  min-width: 0;
+  margin: 8px 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  margin-bottom: 8px;
+  padding: 0;
+  font-weight: 700;
+}
+
+.choice .characters {
+  grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr));
+  overflow-y: auto;
+  max-height: 400px;
+  padding: 4px;
+}
+
+.choice .portrait {
+  width: 78px;
+  height: 118px;
+}
+
+.choice .info {
+  padding: 8px 10px;
+}
+
+.choice p {
+  margin: 0;
+}
+
+.choice .pick {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 2px 0 4px;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.community .choice input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.choice .unavailable {
+  background: var(--bg);
+}
+
+.choice .unavailable .portrait {
+  opacity: 0.45;
+}
+
+.choice .unavailable .pick {
+  color: var(--muted);
+  cursor: default;
+}
+
+.choice .reason {
+  color: var(--danger);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.conditions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+
+.conditions > div {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.community .conditions select {
+  width: 100%;
+}
+
+.members {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.members li,
+.applied {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 0;
+  border-top: 1px solid #c9d0da;
+}
+
+.members p,
+.applied p {
+  margin: 2px 0 0;
+}
+
+.members .tag {
+  margin-left: 8px;
+}
