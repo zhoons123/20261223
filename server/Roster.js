@@ -23,11 +23,23 @@ function syncRoster(body, user) {
     updateRow("Users", findRow("Users", (row) => row.id === user.id), { mainCharacter });
   });
   // missing: 이번에 전투력 · 모습을 못 받은 캐릭터 수
-  return { mainCharacter, characters: listCharacters(user.id), missing: roster.filter((c) => c.failed).length };
+  return Object.assign(rosterView(user.id, mainCharacter), { missing: roster.filter((c) => c.failed).length });
 }
 
 function getRoster(body, user) {
-  return { mainCharacter: user.mainCharacter, characters: listCharacters(user.id) };
+  return rosterView(user.id, user.mainCharacter);
+}
+
+/** 화면에 보낼 원정대. 이번 주 숙제도 함께 담는다 */
+function rosterView(userId, mainCharacter) {
+  const { weekStart, resetAt } = weekOf(new Date());
+  return {
+    mainCharacter,
+    weekStart,
+    resetAt,
+    clearLimit: WEEKLY_CLEARS_PER_CHARACTER,
+    characters: attachRaids(userId, listCharacters(userId), weekStart),
+  };
 }
 
 function saveCharacters(userId, roster) {
@@ -96,7 +108,7 @@ function characterId(userId, name) {
 function listCharacters(userId) {
   return readRows("Characters")
     .filter((row) => row.userId === userId)
-    .sort((a, b) => b.itemLevel - a.itemLevel)
+    .sort((a, b) => b.itemLevel - a.itemLevel || (a.name < b.name ? -1 : 1)) // 레벨이 같아도 순서가 늘 같게
     .map((row) => ({
       id: row.id,
       name: row.name,

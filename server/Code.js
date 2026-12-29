@@ -16,6 +16,7 @@ const USER_ACTIONS = {
   "auth.logout": (body) => logout(body.session),
   "roster.list": getRoster,
   "roster.sync": syncRoster,
+  "checks.set": setCheck,
 };
 
 /** 화면에 그대로 보여 줘도 되는 오류 */

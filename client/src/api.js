@@ -47,6 +47,7 @@ export async function fetchMe() {
 }
 
 export const fetchRoster = () => callApi('roster.list')
+export const setCheck = (check) => callApi('checks.set', check)
 export const syncRoster = (mainCharacter) => callApi('roster.sync', { mainCharacter })
 
 /** 서버에 닿지 못해도 이 브라우저에서는 로그아웃한다 */

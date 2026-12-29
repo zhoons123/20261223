@@ -48,7 +48,7 @@
 | P0 | 구글 로그인 | 로그인하면 `Users`에 한 줄이 생기고, 다시 로그인해도 줄이 늘지 않는다 |
 | P0 | 원정대 등록 · 조회 | 대표 캐릭터 이름을 넣으면 원정대를 불러와 `Characters`에 저장하고 화면에 보인다 |
 | P0 | 날짜별 성장 저장 | 원정대를 불러올 때 아이템 레벨 · 전투력이 **바뀐 날만** `GrowthLogs`에 한 줄 저장한다. 기록이 없는 날은 바로 전 값과 같다 (그래프는 P2) |
-| P1 | 주간 숙제 · 골드 | 레이드 체크, 이번 주 받은 골드 / 예상 골드, 수요일 06:00(KST) 초기화 |
+| P1 | 주간 숙제 · 골드 | 아이템 레벨 상위 6명의 레이드 체크(캐릭터마다 3개까지) · 진행률, 수요일 06:00(KST) 초기화. 골드 계산은 보상표가 정해지면 |
 | P1 | Gemini 추천 | 내 원정대 정보로 추천을 받고, 실패하면 안내 문구가 나온다 |
 | P1 | 게시글 · 댓글 · 좋아요 | 쓰기 · 내 글 수정/삭제, 좋아요는 한 사람이 한 번 |
 | P1 | 파티 모집 · 신청 관리 | 신청 → 글쓴이가 수락/거절, 정원이 차면 자동 마감 |
@@ -116,7 +116,7 @@
 | 묶음 | action |
 |---|---|
 | 로그인 | `auth.login` · `auth.me` · `auth.logout` |
-| 원정대 | `roster.sync` · `roster.list` · `checks.toggle` · `growth.list` |
+| 원정대 | `roster.sync` · `roster.list` · `checks.set` · `growth.list` |
 | 커뮤니티 | `posts.list/get/create/update/delete` · `comments.create/delete` · `likes.toggle` |
 | 파티 | `parties.list/get/create/close` · `applications.create/cancel/decide` |
 | 유저 | `users.search/get/updateMe` · `follows.toggle` |
@@ -150,7 +150,7 @@ React 환경 변수(공개돼도 되는 값만): `VITE_GAS_URL` · `VITE_GOOGLE_
 ```
 ARKive-Plus/
 ├─ client/    React (Vite) — Vercel 배포
-├─ server/    Apps Script (Code 진입점 · Auth 로그인 · Db 시트 · Setup 시트 만들기 · Lostark 게임 API · Roster 원정대)
+├─ server/    Apps Script (Code 진입점 · Auth 로그인 · Db 시트 · Setup 시트 만들기 · Lostark 게임 API · Roster 원정대 · Raids 레이드 목록 · Checks 주간 숙제)
 └─ prd.md
 ```
 
@@ -179,6 +179,7 @@ ARKive-Plus/
 
 ### 미정 사항
 
+- [ ] 게임 시스템 변경에 맞춘 레이드 목록 · 규칙 — 지금은 크롬 확장 ARKive의 값을 그대로 쓴다. `server/Raids.js`만 고치면 된다
 - [ ] 레이드별 골드 보상표 — 골드 계산에 필요 (난이도별로 나눌지도)
 - [ ] 원정대 공개 기본값 — 공개 / 비공개
 - [ ] 캐릭터 주인 확인 — API로는 본인 캐릭터인지 알 수 없어 남의 이름도 등록할 수 있다. 그대로 둘지, 같은 캐릭터는 한 명만 등록하게 할지

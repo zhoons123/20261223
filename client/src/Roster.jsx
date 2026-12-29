@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react'
-import { fetchRoster, syncRoster } from './api'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { fetchRoster, setCheck, syncRoster } from './api'
 import './Roster.css'
 
 const STALE_MS = 6 * 60 * 60 * 1000
@@ -7,30 +7,75 @@ const STALE_MS = 6 * 60 * 60 * 1000
 const levelText = new Intl.NumberFormat('ko-KR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const timeText = new Intl.DateTimeFormat('ko-KR', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Seoul' })
 
+const resetText = new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric', weekday: 'short', hour: 'numeric', timeZone: 'Asia/Seoul' })
+
+const doneCount = (raids) => raids.filter((raid) => raid.done).length
+
+function CharacterCard({ character: c, clearLimit, onCheck }) {
+  const full = c.raids && doneCount(c.raids) >= clearLimit
+  return (
+    <li>
+      <div className="summary">
+        <div className="portrait">
+          {c.image ? <img src={c.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span aria-hidden="true">{c.className.slice(0, 1)}</span>}
+        </div>
+        <div className="info">
+          <p className="muted">{c.server} · {c.className}</p>
+          <h3>{c.name}</h3>
+          <p className="level">{levelText.format(c.itemLevel)}</p>
+          {c.combatPower !== null && <p className="muted">전투력 {levelText.format(c.combatPower)}</p>}
+        </div>
+      </div>
+      {c.raids && (
+        <fieldset className="raids">
+          <legend className="sr-only">{c.name} 주간 레이드</legend>
+          {c.raids.length === 0 && <p className="muted">입장할 수 있는 레이드가 없어요.</p>}
+          {c.raids.map((raid) => (
+            <label key={raid.id}>
+              <input type="checkbox" checked={raid.done} disabled={full && !raid.done} onChange={(e) => onCheck(c.id, raid.id, e.target.checked)} />
+              {raid.name}
+            </label>
+          ))}
+        </fieldset>
+      )}
+    </li>
+  )
+}
+
 function Roster({ onExpired }) {
   const [roster, setRoster] = useState(null)
   const [name, setName] = useState('')
   const [editing, setEditing] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(0)
+  const queue = useRef(Promise.resolve())
+  const checkFailed = useRef(false)
 
   const handleError = useCallback((err) => {
     if (err.code === 'UNAUTHORIZED') onExpired(err.message)
     else setError(err.message)
   }, [onExpired])
 
+  // 체크와 새로고침을 누른 순서대로 하나씩 보낸다. 한꺼번에 보내면 순서가 뒤바뀔 수 있다
+  const enqueue = useCallback((task) => {
+    const run = queue.current.then(task)
+    queue.current = run.catch(() => {})
+    return run
+  }, [])
+
   const sync = useCallback(async (mainCharacter) => {
     setSyncing(true)
     setError('')
     try {
-      setRoster(await syncRoster(mainCharacter))
+      setRoster(await enqueue(() => syncRoster(mainCharacter)))
       setEditing(false)
     } catch (err) {
       handleError(err)
     } finally {
       setSyncing(false)
     }
-  }, [handleError])
+  }, [enqueue, handleError])
 
   const load = useCallback(async () => {
     setError('')
@@ -49,6 +94,45 @@ function Roster({ onExpired }) {
     load()
   }, [load])
 
+  // 저장이 끝나기 전에 창을 닫으면 체크가 사라지므로 한 번 물어본다
+  useEffect(() => {
+    if (saving === 0) return undefined
+    const warn = (e) => e.preventDefault()
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [saving])
+
+  // 서버가 답하기 전에 화면부터 바꾸고, 하나라도 실패하면 저장된 상태로 되돌린다
+  const check = async (characterId, raidId, checked) => {
+    setError('')
+    setRoster((prev) => ({
+      ...prev,
+      characters: prev.characters.map((c) => (c.id !== characterId ? c : {
+        ...c,
+        raids: c.raids.map((raid) => (raid.id === raidId ? { ...raid, done: checked } : raid)),
+      })),
+    }))
+    setSaving((n) => n + 1)
+    const { weekStart } = roster
+    const run = enqueue(() => setCheck({ characterId, raidId, checked, weekStart }))
+    const last = queue.current
+    try {
+      await run
+    } catch (err) {
+      checkFailed.current = true
+      handleError(err)
+    }
+    if (last === queue.current && checkFailed.current) {
+      checkFailed.current = false
+      try {
+        setRoster(await enqueue(fetchRoster))
+      } catch (err) {
+        handleError(err)
+      }
+    }
+    setSaving((n) => n - 1)
+  }
+
   const alert = error && <p className="error" role="alert">{error}</p>
 
   if (!roster) {
@@ -60,6 +144,11 @@ function Roster({ onExpired }) {
   }
 
   const { characters, mainCharacter } = roster
+  const { clearLimit, resetAt } = roster
+  const homework = characters.filter((c) => c.raids)
+  const others = characters.filter((c) => !c.raids)
+  const total = homework.reduce((sum, c) => sum + Math.min(clearLimit, c.raids.length), 0)
+  const done = homework.reduce((sum, c) => sum + Math.min(clearLimit, doneCount(c.raids)), 0)
   const showForm = editing || characters.length === 0
 
   const submit = (e) => {
@@ -111,21 +200,30 @@ function Roster({ onExpired }) {
         </p>
       )}
 
-      <ul className="characters">
-        {characters.map((c) => (
-          <li key={c.id}>
-            <div className="portrait">
-              {c.image ? <img src={c.image} alt="" loading="lazy" referrerPolicy="no-referrer" /> : <span aria-hidden="true">{c.className.slice(0, 1)}</span>}
-            </div>
-            <div className="info">
-              <p className="muted">{c.server} · {c.className}</p>
-              <h2>{c.name}</h2>
-              <p className="level">{levelText.format(c.itemLevel)}</p>
-              {c.combatPower !== null && <p className="muted">전투력 {levelText.format(c.combatPower)}</p>}
-            </div>
-          </li>
-        ))}
-      </ul>
+      {homework.length > 0 && (
+        <section>
+          <div className="section-head">
+            <h2>이번 주 숙제</h2>
+            <progress value={done} max={total || 1} aria-label="이번 주 숙제 진행률" />
+            <strong>{done} / {total}</strong>
+            <span className="muted" role="status">{saving > 0 ? '저장 중…' : `${resetText.format(new Date(resetAt))} 초기화`}</span>
+          </div>
+          <ul className="characters">
+            {homework.map((c) => <CharacterCard key={c.id} character={c} clearLimit={clearLimit} onCheck={check} />)}
+          </ul>
+        </section>
+      )}
+
+      {others.length > 0 && (
+        <section>
+          <div className="section-head">
+            <h2>그 외 캐릭터</h2>
+          </div>
+          <ul className="characters">
+            {others.map((c) => <CharacterCard key={c.id} character={c} />)}
+          </ul>
+        </section>
+      )}
     </main>
   )
 }
