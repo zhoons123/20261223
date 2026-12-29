@@ -27,8 +27,9 @@
 
 | 화면 | 주소 | 내용 |
 |---|---|---|
-| 메인 대시보드 | `/` | 이번 주 숙제 진행률 · 예상 골드 · 최근 글 · 모집 중인 파티 · 안 읽은 알림 |
+| 메인 대시보드 | `/` | 이번 주 숙제 진행률 · 예상 골드(보상표가 정해지면) · 최근 글 · 모집 중인 파티 · 안 읽은 알림 |
 | 내 원정대 | `/roster` | 캐릭터 등록 · 장비 정보 · 주간 숙제 체크 · 골드 계산 · 성장 기록 |
+| 캐릭터 검색 | `/search` | 이름이 같은 캐릭터 한 명의 정보만 (게임 API, 저장하지 않음) |
 | 모험가 찾기 | `/users` · `/users/:id` | 유저 검색, 프로필(원정대 구경 · 팔로우) |
 | 커뮤니티 | `/posts` · `/posts/:id` | 게시글 · 댓글 · 대댓글 · 좋아요 |
 | 파티 모집 | `/parties` · `/parties/:id` | 모집 글 · 참가 신청 · 신청자 수락/거절 |
@@ -47,11 +48,13 @@
 |---|---|---|
 | P0 | 구글 로그인 | 로그인하면 `Users`에 한 줄이 생기고, 다시 로그인해도 줄이 늘지 않는다 |
 | P0 | 원정대 등록 · 조회 | 대표 캐릭터 이름을 넣으면 원정대를 불러와 `Characters`에 저장하고 화면에 보인다 |
+| P1 | 대표 캐릭터 지정 | 원정대 카드의 왕관을 누르면 대표가 바뀌고, 커뮤니티처럼 다른 회원에게 보이는 이름은 대표 캐릭터 닉네임이다. 본인 화면 우상단에만 구글 닉네임이 보인다 |
 | P0 | 날짜별 성장 저장 | 원정대를 불러올 때 아이템 레벨 · 전투력이 **바뀐 날만** `GrowthLogs`에 한 줄 저장한다. 기록이 없는 날은 바로 전 값과 같다 (그래프는 P2) |
 | P1 | 주간 숙제 · 골드 | 아이템 레벨 상위 6명의 레이드 체크(캐릭터마다 3개까지) · 진행률, 수요일 06:00(KST) 초기화. 골드 계산은 보상표가 정해지면 |
-| P1 | Gemini 추천 | 내 원정대 정보로 추천을 받고, 실패하면 안내 문구가 나온다 |
-| P1 | 게시글 · 댓글 · 좋아요 | 쓰기 · 내 글 수정/삭제, 좋아요는 한 사람이 한 번 |
-| P1 | 파티 모집 · 신청 관리 | 신청 → 글쓴이가 수락/거절, 정원이 차면 자동 마감 |
+| P1 | Gemini 추천 | 원정대 전체, 또는 카드 · 체크박스 목록 · 직접 입력으로 고른 캐릭터들만 추천을 받고, 실패하면 안내 문구가 나온다 |
+| P1 | 캐릭터 검색 | 닉네임을 넣으면 그 캐릭터의 정보만 보인다. 한 사람이 1분에 10번, 같은 이름은 5분 동안 저장된 결과를 쓴다 |
+| P1 | 게시글 · 댓글 · 좋아요 | 자유 · 질문 · 공략으로 나눠 쓰기, 내 글 수정/삭제, 답글, 좋아요는 한 사람이 한 번. 글쓴이는 구글 이름 대신 대표 캐릭터 이름으로 보인다 |
+| P1 | 파티 모집 · 신청 관리 | 레이드와 그 레이드에 갈 내 캐릭터를 고르고 글을 쓴다(글쓴이 이름 = 고른 캐릭터). 최소 아이템 레벨 · 전투력을 넘는 캐릭터만 신청 → 글쓴이가 수락/거절, 정원이 차면 자동 마감 |
 | P1 | 알림 | 댓글 · 파티 신청 · 신청 결과가 쌓이고 읽음 처리된다 |
 | P1 | PWA | 휴대폰 홈 화면에 설치되고 앱처럼 열린다 |
 | P2 | 모험가 찾기 · 원정대 구경 | 공개로 둔 원정대만 보인다 |
@@ -67,7 +70,7 @@
 공통 규칙
 - 첫 줄은 열 이름. `id`는 서버가 `Utilities.getUuid()`로 만든다. `Characters`만 회원 + 이름으로 늘 같은 `id`를 만들어, 다시 등록해도 성장 기록이 이어진다.
 - 시각은 ISO 문자열, 날짜는 `YYYY-MM-DD`, 기준은 KST.
-- 지운 글 · 댓글은 줄을 없애지 않고 `deletedAt`을 채운다 (대댓글과 알림이 가리키는 곳이 사라지지 않게).
+- 지운 글 · 댓글은 줄을 없애지 않고 `deletedAt`을 채운다 (대댓글과 알림이 가리키는 곳이 사라지지 않게). 30일이 지나면 딸린 댓글 · 좋아요 · 신청 · 알림과 함께 시트에서 완전히 지운다. 하루에 한 번 누군가 앱을 열 때 정리하고, 답글이 남은 댓글은 내용만 지운다.
 
 ### 4.1 처음 설계한 시트 9개
 
@@ -79,7 +82,7 @@
 | `Comments` | 댓글 · 대댓글 | `id` · `targetType`(post/roster) · `targetId` · `parentId` · `userId` · `content` · `createdAt` · `deletedAt` |
 | `Likes` | 좋아요 | `id` · `postId` · `userId` · `createdAt` |
 | `Follows` | 팔로우 | `id` · `followerId` · `followingId` · `createdAt` |
-| `Parties` | 파티 모집 | `id` · `userId` · `raidId` · `title` · `content` · `minItemLevel` · `capacity` · `startAt` · `status`(open/closed) · `createdAt` · `deletedAt` |
+| `Parties` | 파티 모집 | `id` · `userId` · `raidId` · `title` · `content` · `minItemLevel` · `capacity` · `startAt` · `status`(open/closed) · `createdAt` · `deletedAt` · `characterId` · `characterName` · `minCombatPower` |
 | `Applications` | 참가 신청 | `id` · `partyId` · `userId` · `characterId` · `message` · `status`(pending/accepted/rejected/canceled) · `createdAt` · `updatedAt` |
 | `Notifications` | 유저별 알림 | `id` · `userId`(받는 사람) · `actorId`(한 사람) · `type` · `targetType` · `targetId` · `isRead` · `createdAt` |
 
@@ -116,15 +119,17 @@
 | 묶음 | action |
 |---|---|
 | 로그인 | `auth.login` · `auth.me` · `auth.logout` |
-| 원정대 | `roster.sync` · `roster.list` · `checks.set` · `growth.list` |
-| 커뮤니티 | `posts.list/get/create/update/delete` · `comments.create/delete` · `likes.toggle` |
-| 파티 | `parties.list/get/create/close` · `applications.create/cancel/decide` |
+| 홈 | `home.get` |
+| 원정대 | `roster.sync` · `roster.list` · `roster.setMain` · `checks.set` · `growth.list` |
+| 커뮤니티 | `posts.list/get/create/update/delete` · `comments.create/delete` · `likes.set` |
+| 파티 | `parties.list/options/get/create/setClosed/delete` · `applications.create/cancel/decide` |
+| 캐릭터 검색 | `characters.search` |
 | 유저 | `users.search/get/updateMe` · `follows.toggle` |
-| 알림 · AI | `notifications.list/read` · `ai.recommend` |
+| 알림 · AI | `notifications.count/list/read` · `ai.recommend` |
 
 ### 외부 API
 - **로스트아크 오픈 API**: 서버에서만 호출. `GET /characters/{이름}/siblings`, `GET /armories/characters/{이름}/profiles`. 모든 회원이 키 하나(1분 100회)를 나눠 쓴다. 저장한 지 6시간이 지났을 때만 저절로 다시 받고, 새로고침은 한 사람이 1분에 한 번. 전투력 · 모습은 모든 캐릭터를 받고, 한도에 걸려 못 받은 캐릭터가 있으면 몇 명인지 알려 준다.
-- **Gemini API**: 서버에서만 호출. 한 사람이 하루에 부를 수 있는 횟수를 제한한다.
+- **Gemini API**: 서버에서만 호출. 한 사람이 하루 10번. `gemini-3.8-flash`를 쓰고 붐비면 더 가벼운 모델로 차례로 넘어가며(`server/Ai.js`의 `GEMINI_MODELS`), 모두 붐비면 한 번 더 시도한다. 캐릭터 이름 · 직업 · 레벨 · 전투력 · 숙제 현황만 보내고 이메일 · 닉네임은 보내지 않는다(무료 등급에 보낸 내용은 Google 제품 개선에 쓰일 수 있음). AI가 말한 캐릭터 · 레이드가 실제로 있는지 서버가 확인하고, 없으면 뺀다.
 
 ---
 
@@ -133,7 +138,7 @@
 1. Gemini 키 · 로스트아크 API 키는 Apps Script **스크립트 속성**에만 둔다. React 코드 · 커밋 · README · 스크린샷에 넣지 않는다.
 2. 스프레드시트는 **공유하지 않는다**(본인만). 이메일이 들어 있고, 앱은 Apps Script를 거쳐서만 읽고 쓴다.
 3. 누가 보낸 요청인지는 화면이 보낸 `userId`가 아니라 **세션으로 서버가 판단**한다. 수정 · 삭제 · 신청 수락은 주인인지 서버에서 확인한다.
-4. 다른 사람에게 주는 응답에 `email` · `googleSub`를 넣지 않는다.
+4. 다른 사람에게 주는 응답에 `email` · `googleSub` · 구글 이름(`nickname`)을 넣지 않는다.
 5. 유저가 쓴 글이 `=` · `+` · `-` · `@`로 시작하면 시트가 수식으로 실행할 수 있으므로 글자로 저장한다.
 6. 글자는 React 기본 방식으로만 그린다 (`dangerouslySetInnerHTML` 금지).
 7. 세션 토큰은 시트에 원래 값이 아니라 해시로 저장한다.
@@ -150,7 +155,7 @@ React 환경 변수(공개돼도 되는 값만): `VITE_GAS_URL` · `VITE_GOOGLE_
 ```
 ARKive-Plus/
 ├─ client/    React (Vite) — Vercel 배포
-├─ server/    Apps Script (Code 진입점 · Auth 로그인 · Db 시트 · Setup 시트 만들기 · Lostark 게임 API · Roster 원정대 · Raids 레이드 목록 · Checks 주간 숙제)
+├─ server/    Apps Script (Code 진입점 · Auth 로그인 · Db 시트 · Setup 시트 만들기 · Lostark 게임 API · Roster 원정대 · Raids 레이드 목록 · Checks 주간 숙제 · Ai 추천 · Search 캐릭터 검색 · Community 커뮤니티 · Party 파티 모집 · Notifications 알림 · Home 홈 · Purge 지운 글 정리)
 └─ prd.md
 ```
 
