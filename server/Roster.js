@@ -64,18 +64,26 @@ function saveCharacters(userId, roster) {
   saveGrowth(saved, now);
 }
 
-/** 성장 기록은 하루 한 줄. 같은 날 다시 불러오면 그날 값을 고친다 */
+/**
+ * 성장 기록은 값이 바뀐 날만 한 줄. 기록이 없는 날은 바로 전 기록과 같다는 뜻이다.
+ * 1년 기록을 보여 줘야 하므로 오래된 줄도 지우지 않는다. 같은 날 다시 바뀌면 그날 줄을 고친다.
+ */
 function saveGrowth(characters, now) {
   const date = Utilities.formatDate(now, "Asia/Seoul", "yyyy-MM-dd");
-  const today = {};
-  readRows("GrowthLogs").forEach((row) => { if (row.date === date) today[row.characterId] = row; });
+  const latest = {};
+  readRows("GrowthLogs").forEach((row) => {
+    const seen = latest[row.characterId];
+    if (!seen || row.date > seen.date) latest[row.characterId] = row;
+  });
 
   const added = [];
   characters.forEach((c) => {
     const values = { itemLevel: c.itemLevel, combatPower: c.combatPower };
-    const row = today[c.id];
-    if (!row) added.push(Object.assign({ id: Utilities.getUuid(), characterId: c.id, date }, values));
-    else if (row.itemLevel !== values.itemLevel || row.combatPower !== values.combatPower) updateRow("GrowthLogs", row, values);
+    const last = latest[c.id];
+    // 빈칸은 null이 아니라 ""로 읽히므로 시트에 적는 모양으로 바꿔 비교한다
+    if (last && last.itemLevel === toCell(values.itemLevel) && last.combatPower === toCell(values.combatPower)) return;
+    if (last && last.date === date) updateRow("GrowthLogs", last, values);
+    else added.push(Object.assign({ id: Utilities.getUuid(), characterId: c.id, date }, values));
   });
   insertRows("GrowthLogs", added);
 }
