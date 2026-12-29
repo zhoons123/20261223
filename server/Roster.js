@@ -66,7 +66,7 @@ function saveCharacters(userId, roster) {
 
 /**
  * 성장 기록은 값이 바뀐 날만 한 줄. 기록이 없는 날은 바로 전 기록과 같다는 뜻이다.
- * 1년 기록을 보여 줘야 하므로 오래된 줄도 지우지 않는다. 같은 날 다시 바뀌면 그날 줄을 고친다.
+ * 같은 날 다시 바뀌면 그날 줄을 고친다.
  */
 function saveGrowth(characters, now) {
   const date = Utilities.formatDate(now, "Asia/Seoul", "yyyy-MM-dd");
