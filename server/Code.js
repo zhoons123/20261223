@@ -23,6 +23,8 @@ const USER_ACTIONS = {
   "roster.setMain": setMainCharacter,
   "characters.search": searchCharacter,
   "checks.set": setCheck,
+  "raids.setLevel": setRaidLevel,
+  "raids.setMode": setRaidMode,
   "ai.recommend": recommend,
   "posts.list": listPosts,
   "posts.get": getPost,
@@ -80,9 +82,11 @@ function route(body) {
   throw new AppError("BAD_REQUEST", "알 수 없는 요청이에요.");
 }
 
-/** 브라우저로 웹앱 주소를 열었을 때 동작 확인용 */
+/** 브라우저로 웹앱 주소를 열면 API 문서(ApiDoc.html)를 보여 준다 */
 function doGet() {
-  return jsonResponse({ ok: true, message: "ARKive+ server is running" });
+  return HtmlService.createHtmlOutputFromFile("ApiDoc")
+    .setTitle("ARKive+ API 문서")
+    .addMetaTag("viewport", "width=device-width, initial-scale=1");
 }
 
 function jsonResponse(data) {

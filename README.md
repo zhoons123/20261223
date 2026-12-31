@@ -7,7 +7,7 @@
 
 ### 1. 서버 (Apps Script)
 1. `ARKive+` 스프레드시트에서 **확장 프로그램 → Apps Script**를 연다. 이렇게 만들면 시트와 저절로 연결된다.
-2. `server/`의 파일을 넣는다: `Code` · `Auth` · `Db` · `Setup` · `Lostark` · `Roster` · `Raids` · `Checks` · `Ai` · `Search` · `Community` · `Party` · `Notifications` · `Home` · `Purge`. `appsscript.json`은 프로젝트 설정에서 "매니페스트 파일 표시"를 켜야 보인다.
+2. `server/`의 파일을 넣는다: `Code` · `Auth` · `Db` · `Setup` · `Lostark` · `Roster` · `Raids` · `Checks` · `Ai` · `Search` · `Community` · `Party` · `Notifications` · `Home` · `Purge`, 그리고 HTML 파일 `ApiDoc`. `appsscript.json`은 프로젝트 설정에서 "매니페스트 파일 표시"를 켜야 보인다.
 3. **프로젝트 설정 → 스크립트 속성**에 `GOOGLE_CLIENT_ID` · `LOSTARK_API_KEY` · `GEMINI_API_KEY`를 넣는다.
 4. `setupDatabase`를 실행하고 권한을 승인한다 → 시트 12개와 열 이름이 생긴다.
 5. **배포 → 새 배포 → 웹 앱** (실행: 나 / 액세스: 모든 사용자) → `/exec` 주소를 복사한다.

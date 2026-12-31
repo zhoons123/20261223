@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARKive+ API 문서</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#fafafa;color:#3b4151;font:15px/1.6 "Noto Sans KR","Malgun Gothic",sans-serif}
+main{max-width:1080px;margin:auto;padding:36px 20px 80px}h1{margin:0;font-size:32px}h2{font-size:23px;margin:0}h4{margin:18px 0 6px;font-size:14px}
+code,pre{font-family:Consolas,Menlo,monospace}.info{background:#fff;border:1px solid #ddd;border-radius:6px;padding:14px 20px;margin:18px 0}.info p{margin:4px 0}
+.keys{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}.keys span{display:flex;align-items:center;gap:7px}
+section{margin-top:34px}.head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;border-bottom:1px solid #d5d7dc;padding-bottom:9px;margin-bottom:12px}.head small{font-size:14px}.head .t{margin-left:auto;color:#626878}
+.op{border:1px solid var(--c);background:var(--b);border-radius:4px;margin-bottom:10px}.GET{--c:#61affe;--b:#ebf3fb;--k:#1f69b3}.POST{--c:#49cc90;--b:#e8f6f0;--k:#1a7a4c}.PUT{--c:#fca130;--b:#fbf1e6;--k:#a35a00}.DELETE{--c:#f93e3e;--b:#fae7e7;--k:#c41f1f}
+summary{cursor:pointer;list-style:none}summary::-webkit-details-marker{display:none}summary:focus-visible{outline:3px solid #1f69b3;outline-offset:2px}
+.op summary{display:flex;align-items:center;gap:11px;padding:5px 10px 5px 5px}.m{background:var(--k);color:#fff;border-radius:3px;font-size:13px;min-width:78px;text-align:center;padding:5px 0;flex:none}
+.op summary code{font-weight:700;font-size:16px}.d{font-size:14px;flex:1}.lock,.arrow{width:18px;height:18px;flex:none}.lock{fill:#7d8492}.op[open] .arrow,.tb[open] .arrow{transform:rotate(180deg)}
+.body{border-top:1px solid var(--c);padding:6px 18px 16px}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>div{min-width:0}
+pre{background:#333b46;color:#fff;border-radius:4px;padding:12px;margin:0;overflow:auto;max-height:380px;font-size:13px;line-height:1.5}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:14px}th,td{border:1px solid #dcdfe5;padding:6px 10px;text-align:left}th{background:#f1f3f6;white-space:nowrap}td:nth-child(-n+3){white-space:nowrap}.tb td:last-child{white-space:normal}.scroll{overflow-x:auto}.req{color:#c41f1f}.mute{margin:0;color:#626878}ul{margin:0;padding-left:20px}
+.tb{background:#fff;border:1px solid #d5d7dc;border-radius:4px;margin-bottom:8px}.tb summary{display:flex;gap:12px;align-items:center;padding:9px 12px}.tb summary code{font-weight:700;font-size:16px}.tb .scroll{padding:0 12px 12px}
+@media(max-width:700px){.two{grid-template-columns:1fr}.op summary{flex-wrap:wrap;gap:4px 9px}.d{flex-basis:100%;order:5}.op summary code{flex:1;font-size:14px;overflow-wrap:anywhere}.head .t{margin-left:0;width:100%}}
+</style></head><body><main>
+<h1>ARKive+ API 문서</h1><p>로스트아크 모험가 관리 서비스의 서버 기능 32개와 데이터 시트 12개예요. 줄을 누르면 자세한 내용이 펼쳐져요.</p>
+<div class="info"><p><b>실제 요청 방식</b>: 서버가 Apps Script라서 모든 요청은 주소 하나에 <b>POST</b>로 보내고, <code>action</code> 값으로 기능을 골라요.</p><p>아래 색 표시는 실제 HTTP 방식이 아니라 <b>기능의 성격</b>을 나타내요.</p>
+<div class="keys"><span class="GET"><b class="m">GET</b>보기</span><span class="POST"><b class="m">POST</b>만들기·실행</span><span class="PUT"><b class="m">PUT</b>바꾸기</span><span class="DELETE"><b class="m">DELETE</b>지우기</span><span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg>로그인 필요</span></div></div>
+<section><div class="head"><h2>auth</h2><small>로그인과 내 정보</small><small class="t">주로 쓰는 시트: Users, Sessions</small></div><details class="op POST" id="auth.login"><summary><b class="m">POST</b><code>auth.login</code><span class="d">구글 로그인 후 세션 받기</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>처음 로그인하면 회원이 새로 만들어져요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>token</code></td><td>글자</td><td><b class="req">필수</b></td><td>구글이 준 ID 토큰</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "auth.login",
+  "token": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "user": {
+    "id": "u1…",
+    "email": "user@example.com",
+    "nickname": "홍길동",
+    "picture": "https://…",
+    "mainCharacter": "모험가하나",
+    "bio": "",
+    "isPublic": false
+  },
+  "isNewUser": false,
+  "session": "(14일 동안 쓰는 세션 토큰)"
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>INVALID_TOKEN</code> 구글 로그인이 올바르지 않아요</li></ul></div></details>
+<details class="op GET" id="auth.me"><summary><b class="m">GET</b><code>auth.me</code><span class="d">내 정보 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><p class="mute">따로 보내는 값이 없어요.</p>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "auth.me",
+  "session": "(세션 토큰)"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "user": {
+    "id": "u1…",
+    "email": "user@example.com",
+    "nickname": "홍길동",
+    "picture": "https://…",
+    "mainCharacter": "모험가하나",
+    "bio": "",
+    "isPublic": false
+  }
+}</pre></div></div>
+</div></details>
+<details class="op DELETE" id="auth.logout"><summary><b class="m">DELETE</b><code>auth.logout</code><span class="d">로그아웃(세션 삭제)</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><p class="mute">따로 보내는 값이 없어요.</p>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "auth.logout",
+  "session": "(세션 토큰)"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true
+}</pre></div></div>
+</div></details></section>
+<section><div class="head"><h2>home</h2><small>홈 화면</small><small class="t">주로 쓰는 시트: Posts, Parties</small></div><details class="op GET" id="home.get"><summary><b class="m">GET</b><code>home.get</code><span class="d">최근 글과 모집 중인 파티 5개씩 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><p class="mute">따로 보내는 값이 없어요.</p>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "home.get",
+  "session": "(세션 토큰)"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "posts": [
+    {
+      "id": "p1…",
+      "category": "자유",
+      "title": "안녕하세요",
+      "author": "모험가하나",
+      "createdAt": "2026-12-31T05:00:00.000Z",
+      "likeCount": 3,
+      "commentCount": 1
+    }
+  ],
+  "parties": [
+    {
+      "id": "t1…",
+      "raid": "세르카 하드",
+      "title": "세르카 같이 가요",
+      "author": "모험가하나",
+      "minItemLevel": 0,
+      "minCombatPower": 2650,
+      "capacity": 8,
+      "memberCount": 1,
+      "startAt": "2027-01-02T12:00:00.000Z",
+      "createdAt": "2026-12-31T05:00:00.000Z",
+      "state": "open",
+      "mine": true,
+      "applied": "",
+      "pendingCount": 1
+    }
+  ]
+}</pre></div></div>
+</div></details></section>
+<section><div class="head"><h2>roster</h2><small>내 원정대</small><small class="t">주로 쓰는 시트: Characters, GrowthLogs, Users</small></div><details class="op GET" id="roster.list"><summary><b class="m">GET</b><code>roster.list</code><span class="d">저장된 원정대와 이번 주 숙제 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>숙제는 모든 캐릭터에 있어요. 전투력으로 갈 수 있는 레이드가 없는 캐릭터만 raids가 null이에요.</p><h4>보내는 값</h4><p class="mute">따로 보내는 값이 없어요.</p>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "roster.list",
+  "session": "(세션 토큰)"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "mainCharacter": "모험가하나",
+  "weekStart": "2026-12-30",
+  "resetAt": "2027-01-05T21:00:00.000Z",
+  "clearLimit": 2,
+  "characters": [
+    {
+      "id": "c1a2…",
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…",
+      "updatedAt": "2026-12-31T05:00:00.000Z",
+      "raids": [
+        {
+          "id": "serka",
+          "name": "세르카 하드",
+          "raidName": "세르카",
+          "level": "hard",
+          "levels": [
+            {
+              "id": "hard",
+              "name": "하드",
+              "modes": [
+                "solo",
+                "party"
+              ],
+              "gold": 42000,
+              "tradable": 10500
+            }
+          ],
+          "party": false,
+          "done": false
+        }
+      ]
+    }
+  ],
+  "advice": null
+}</pre></div></div>
+</div></details>
+<details class="op POST" id="roster.sync"><summary><b class="m">POST</b><code>roster.sync</code><span class="d">로스트아크에서 원정대 불러와 저장</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>한 번 부르면 60초 동안 다시 부를 수 없어요. missing은 전투력과 모습을 받지 못한 캐릭터 수예요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>mainCharacter</code></td><td>글자</td><td>선택</td><td>대표 캐릭터 이름. 비우면 저장된 이름, 최대 20자</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "roster.sync",
+  "session": "(세션 토큰)",
+  "mainCharacter": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "mainCharacter": "모험가하나",
+  "weekStart": "2026-12-30",
+  "resetAt": "2027-01-05T21:00:00.000Z",
+  "clearLimit": 2,
+  "characters": [
+    {
+      "id": "c1a2…",
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…",
+      "updatedAt": "2026-12-31T05:00:00.000Z",
+      "raids": [
+        {
+          "id": "serka",
+          "name": "세르카 하드",
+          "raidName": "세르카",
+          "level": "hard",
+          "levels": [
+            {
+              "id": "hard",
+              "name": "하드",
+              "modes": [
+                "solo",
+                "party"
+              ],
+              "gold": 42000,
+              "tradable": 10500
+            }
+          ],
+          "party": false,
+          "done": false
+        }
+      ]
+    }
+  ],
+  "advice": null,
+  "missing": 0
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>COOLDOWN</code> 너무 빨리 다시 요청했어요</li><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>RATE_LIMIT</code> 외부 API 사용량을 넘었어요</li><li><code>MAINTENANCE</code> 로스트아크 서버가 점검 중이에요</li><li><code>LOSTARK</code> 로스트아크 정보를 받지 못했어요</li></ul></div></details>
+<details class="op PUT" id="roster.setMain"><summary><b class="m">PUT</b><code>roster.setMain</code><span class="d">대표 캐릭터 바꾸기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>characterId</code></td><td>글자</td><td><b class="req">필수</b></td><td>내 원정대의 캐릭터 id</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "roster.setMain",
+  "session": "(세션 토큰)",
+  "characterId": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "mainCharacter": "모험가하나"
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li></ul></div></details></section>
+<section><div class="head"><h2>characters</h2><small>캐릭터 검색</small><small class="t">시트에 저장하지 않음</small></div><details class="op GET" id="characters.search"><summary><b class="m">GET</b><code>characters.search</code><span class="d">이름으로 캐릭터 한 명 찾기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>검색 기록은 시트에 저장하지 않아요. 1분에 10번까지 검색할 수 있어요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>name</code></td><td>글자</td><td><b class="req">필수</b></td><td>한글 · 영문 · 숫자 1~20자</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "characters.search",
+  "session": "(세션 토큰)",
+  "name": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "character": {
+    "name": "모험가하나",
+    "server": "루페온",
+    "className": "바드",
+    "itemLevel": 1712.5,
+    "combatPower": 2650.3,
+    "image": "https://…",
+    "characterLevel": 70,
+    "expeditionLevel": 200,
+    "title": "칭호",
+    "guild": "길드",
+    "town": "영지",
+    "stats": [
+      {
+        "type": "치명",
+        "value": "600"
+      }
+    ]
+  }
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>COOLDOWN</code> 너무 빨리 다시 요청했어요</li><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>RATE_LIMIT</code> 외부 API 사용량을 넘었어요</li><li><code>MAINTENANCE</code> 로스트아크 서버가 점검 중이에요</li><li><code>LOSTARK</code> 로스트아크 정보를 받지 못했어요</li></ul></div></details></section>
+<section><div class="head"><h2>checks</h2><small>주간 숙제</small><small class="t">주로 쓰는 시트: WeeklyChecks</small></div><details class="op PUT" id="checks.set"><summary><b class="m">PUT</b><code>checks.set</code><span class="d">숙제 체크하거나 풀기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>골드를 받는 레이드는 캐릭터마다 한 주에 2개까지 체크할 수 있어요. 매주 수요일 06:00에 초기화돼요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>characterId</code></td><td>글자</td><td><b class="req">필수</b></td><td>캐릭터 id</td></tr><tr><td><code>raidId</code></td><td>글자</td><td><b class="req">필수</b></td><td>레이드 id (예: serka)</td></tr><tr><td><code>weekStart</code></td><td>날짜</td><td><b class="req">필수</b></td><td>이번 주 시작일. 화면이 받아 둔 값</td></tr><tr><td><code>checked</code></td><td>참/거짓</td><td><b class="req">필수</b></td><td>true면 체크, 아니면 해제</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "checks.set",
+  "session": "(세션 토큰)",
+  "characterId": "…",
+  "raidId": "…",
+  "weekStart": "2026-12-30",
+  "checked": true
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>WEEK_CHANGED</code> 새로운 주가 시작됐어요</li><li><code>LIMIT</code> 정해진 횟수나 개수를 넘었어요</li></ul></div></details>
+<details class="op PUT" id="raids.setLevel"><summary><b class="m">PUT</b><code>raids.setLevel</code><span class="d">레이드 난이도 고르기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>전투력으로 모든 난이도를 갈 수 있는 레이드만 고를 수 있어요. roster.list의 levels에 난이도가 하나만 있으면 고를 수 없는 레이드예요. 다음 주에도 그대로 남아요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>characterId</code></td><td>글자</td><td><b class="req">필수</b></td><td>캐릭터 id</td></tr><tr><td><code>raidId</code></td><td>글자</td><td><b class="req">필수</b></td><td>레이드 id (예: cathedral)</td></tr><tr><td><code>level</code></td><td>글자</td><td><b class="req">필수</b></td><td>normal · hard · master · nightmare 중 그 레이드에 있는 난이도</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "raids.setLevel",
+  "session": "(세션 토큰)",
+  "characterId": "…",
+  "raidId": "…",
+  "level": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li></ul></div></details>
+<details class="op PUT" id="raids.setMode"><summary><b class="m">PUT</b><code>raids.setMode</code><span class="d">동료 · 파티 고르기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>난이도는 그 방법으로 갈 수 있는 가장 높은 것으로 함께 바뀌어요. 노말은 동료만, 나이트메어는 파티만 돼요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>characterId</code></td><td>글자</td><td><b class="req">필수</b></td><td>캐릭터 id</td></tr><tr><td><code>raidId</code></td><td>글자</td><td><b class="req">필수</b></td><td>레이드 id (예: serka)</td></tr><tr><td><code>party</code></td><td>참/거짓</td><td><b class="req">필수</b></td><td>true면 파티, false면 동료</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "raids.setMode",
+  "session": "(세션 토큰)",
+  "characterId": "…",
+  "raidId": "…",
+  "party": true
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li></ul></div></details></section>
+<section><div class="head"><h2>ai</h2><small>AI 도우미</small><small class="t">주로 쓰는 시트: Characters, WeeklyChecks</small></div><details class="op POST" id="ai.recommend"><summary><b class="m">POST</b><code>ai.recommend</code><span class="d">Gemini에게 숙제와 성장 추천 받기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>한 사람이 하루 10번까지 쓸 수 있어요. 실패하면 횟수를 돌려줘요. 추천은 시트가 아니라 임시 저장소에 6시간 보관해요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>characters</code></td><td>글자 목록</td><td>선택</td><td>추천받을 캐릭터 이름들. 비우면 원정대 전체</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "ai.recommend",
+  "session": "(세션 토큰)",
+  "characters": [
+    "모험가하나"
+  ]
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "advice": {
+    "summary": "이번 주 숙제가 2개 남았어요.",
+    "homework": [
+      {
+        "character": "모험가하나",
+        "raid": "세르카 하드",
+        "reason": "아직 끝내지 않은 숙제예요."
+      }
+    ],
+    "growth": [
+      {
+        "character": "모험가하나",
+        "reason": "벨가르딘 하드까지 전투력이 749.7 남았어요."
+      }
+    ],
+    "characters": [
+      "모험가하나"
+    ],
+    "mainCharacter": "모험가하나",
+    "createdAt": "2026-12-31T05:00:00.000Z"
+  },
+  "remaining": 9
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>LIMIT</code> 정해진 횟수나 개수를 넘었어요</li><li><code>RATE_LIMIT</code> 외부 API 사용량을 넘었어요</li><li><code>AI</code> AI 추천을 받지 못했어요</li></ul></div></details></section>
+<section><div class="head"><h2>posts</h2><small>커뮤니티 글</small><small class="t">주로 쓰는 시트: Posts</small></div><details class="op GET" id="posts.list"><summary><b class="m">GET</b><code>posts.list</code><span class="d">글 목록 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>category</code></td><td>글자</td><td>선택</td><td>자유 · 질문 · 공략. 비우면 전체</td></tr><tr><td><code>page</code></td><td>숫자</td><td>선택</td><td>쪽 번호. 한 쪽에 20개</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "posts.list",
+  "session": "(세션 토큰)",
+  "category": "…",
+  "page": 1
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "page": 1,
+  "pageCount": 1,
+  "posts": [
+    {
+      "id": "p1…",
+      "category": "자유",
+      "title": "안녕하세요",
+      "author": "모험가하나",
+      "createdAt": "2026-12-31T05:00:00.000Z",
+      "likeCount": 3,
+      "commentCount": 1
+    }
+  ]
+}</pre></div></div>
+</div></details>
+<details class="op GET" id="posts.get"><summary><b class="m">GET</b><code>posts.get</code><span class="d">글 하나와 댓글 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>글 id</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "posts.get",
+  "session": "(세션 토큰)",
+  "id": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "post": {
+    "id": "p1…",
+    "category": "자유",
+    "title": "안녕하세요",
+    "content": "처음 왔어요.",
+    "author": "모험가하나",
+    "mine": true,
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "updatedAt": "",
+    "likeCount": 3,
+    "liked": false
+  },
+  "comments": [
+    {
+      "id": "m1…",
+      "author": "모험가둘",
+      "content": "반가워요",
+      "createdAt": "2026-12-31T05:00:00.000Z",
+      "mine": false,
+      "replies": []
+    }
+  ]
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li></ul></div></details>
+<details class="op POST" id="posts.create"><summary><b class="m">POST</b><code>posts.create</code><span class="d">글 쓰기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>글을 올리면 10초 뒤에 다시 쓸 수 있어요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>category</code></td><td>글자</td><td><b class="req">필수</b></td><td>자유 · 질문 · 공략 중 하나</td></tr><tr><td><code>title</code></td><td>글자</td><td><b class="req">필수</b></td><td>최대 60자</td></tr><tr><td><code>content</code></td><td>글자</td><td><b class="req">필수</b></td><td>최대 5000자</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "posts.create",
+  "session": "(세션 토큰)",
+  "category": "…",
+  "title": "…",
+  "content": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "post": {
+    "id": "p1…",
+    "category": "자유",
+    "title": "안녕하세요",
+    "content": "처음 왔어요.",
+    "author": "모험가하나",
+    "mine": true,
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "updatedAt": "",
+    "likeCount": 3,
+    "liked": false
+  },
+  "comments": [
+    {
+      "id": "m1…",
+      "author": "모험가둘",
+      "content": "반가워요",
+      "createdAt": "2026-12-31T05:00:00.000Z",
+      "mine": false,
+      "replies": []
+    }
+  ]
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>COOLDOWN</code> 너무 빨리 다시 요청했어요</li></ul></div></details>
+<details class="op PUT" id="posts.update"><summary><b class="m">PUT</b><code>posts.update</code><span class="d">내 글 고치기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>글 id</td></tr><tr><td><code>category</code></td><td>글자</td><td><b class="req">필수</b></td><td>자유 · 질문 · 공략 중 하나</td></tr><tr><td><code>title</code></td><td>글자</td><td><b class="req">필수</b></td><td>최대 60자</td></tr><tr><td><code>content</code></td><td>글자</td><td><b class="req">필수</b></td><td>최대 5000자</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "posts.update",
+  "session": "(세션 토큰)",
+  "id": "…",
+  "category": "…",
+  "title": "…",
+  "content": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "post": {
+    "id": "p1…",
+    "category": "자유",
+    "title": "안녕하세요",
+    "content": "처음 왔어요.",
+    "author": "모험가하나",
+    "mine": true,
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "updatedAt": "",
+    "likeCount": 3,
+    "liked": false
+  },
+  "comments": [
+    {
+      "id": "m1…",
+      "author": "모험가둘",
+      "content": "반가워요",
+      "createdAt": "2026-12-31T05:00:00.000Z",
+      "mine": false,
+      "replies": []
+    }
+  ]
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>FORBIDDEN</code> 내가 쓴 것이 아니에요</li></ul></div></details>
+<details class="op DELETE" id="posts.delete"><summary><b class="m">DELETE</b><code>posts.delete</code><span class="d">내 글 지우기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>바로 화면에서 사라지고, 30일 뒤 시트에서도 완전히 지워져요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>글 id</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "posts.delete",
+  "session": "(세션 토큰)",
+  "id": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>FORBIDDEN</code> 내가 쓴 것이 아니에요</li></ul></div></details></section>
+<section><div class="head"><h2>comments</h2><small>댓글과 답글</small><small class="t">주로 쓰는 시트: Comments</small></div><details class="op POST" id="comments.create"><summary><b class="m">POST</b><code>comments.create</code><span class="d">댓글이나 답글 쓰기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>글쓴이나 댓글 쓴 사람에게 알림이 가요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>postId</code></td><td>글자</td><td><b class="req">필수</b></td><td>글 id</td></tr><tr><td><code>parentId</code></td><td>글자</td><td>선택</td><td>답글을 달 댓글 id. 비우면 댓글</td></tr><tr><td><code>content</code></td><td>글자</td><td><b class="req">필수</b></td><td>최대 500자</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "comments.create",
+  "session": "(세션 토큰)",
+  "postId": "…",
+  "parentId": "…",
+  "content": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "comments": [
+    {
+      "id": "m1…",
+      "author": "모험가둘",
+      "content": "반가워요",
+      "createdAt": "2026-12-31T05:00:00.000Z",
+      "mine": false,
+      "replies": []
+    }
+  ]
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>COOLDOWN</code> 너무 빨리 다시 요청했어요</li></ul></div></details>
+<details class="op DELETE" id="comments.delete"><summary><b class="m">DELETE</b><code>comments.delete</code><span class="d">내 댓글 지우기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>댓글 id</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "comments.delete",
+  "session": "(세션 토큰)",
+  "id": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "comments": []
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>FORBIDDEN</code> 내가 쓴 것이 아니에요</li></ul></div></details></section>
+<section><div class="head"><h2>likes</h2><small>좋아요</small><small class="t">주로 쓰는 시트: Likes</small></div><details class="op PUT" id="likes.set"><summary><b class="m">PUT</b><code>likes.set</code><span class="d">좋아요 켜거나 끄기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>postId</code></td><td>글자</td><td><b class="req">필수</b></td><td>글 id</td></tr><tr><td><code>liked</code></td><td>참/거짓</td><td><b class="req">필수</b></td><td>true면 켜기, false면 끄기</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "likes.set",
+  "session": "(세션 토큰)",
+  "postId": "…",
+  "liked": true
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "likeCount": 4,
+  "liked": true
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li></ul></div></details></section>
+<section><div class="head"><h2>parties</h2><small>파티 모집</small><small class="t">주로 쓰는 시트: Parties</small></div><details class="op GET" id="parties.list"><summary><b class="m">GET</b><code>parties.list</code><span class="d">모집 글 목록 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>state는 open(모집 중) · full(인원 참) · closed(마감) · past(출발함) 중 하나예요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>filter</code></td><td>글자</td><td>선택</td><td>open(모집 중) · mine(내 파티). 비우면 전체</td></tr><tr><td><code>page</code></td><td>숫자</td><td>선택</td><td>쪽 번호. 한 쪽에 20개</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "parties.list",
+  "session": "(세션 토큰)",
+  "filter": "…",
+  "page": 1
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "page": 1,
+  "pageCount": 1,
+  "parties": [
+    {
+      "id": "t1…",
+      "raid": "세르카 하드",
+      "title": "세르카 같이 가요",
+      "author": "모험가하나",
+      "minItemLevel": 0,
+      "minCombatPower": 2650,
+      "capacity": 8,
+      "memberCount": 1,
+      "startAt": "2027-01-02T12:00:00.000Z",
+      "createdAt": "2026-12-31T05:00:00.000Z",
+      "state": "open",
+      "mine": true,
+      "applied": "",
+      "pendingCount": 1
+    }
+  ]
+}</pre></div></div>
+</div></details>
+<details class="op GET" id="parties.options"><summary><b class="m">GET</b><code>parties.options</code><span class="d">모집 글 쓸 때 고를 항목 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><p class="mute">따로 보내는 값이 없어요.</p>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "parties.options",
+  "session": "(세션 토큰)"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "raids": [
+    {
+      "id": "serka:hard",
+      "name": "세르카 하드",
+      "minPower": 2650,
+      "modes": [
+        "solo",
+        "party"
+      ]
+    }
+  ],
+  "capacities": [
+    4,
+    8,
+    16
+  ],
+  "characters": [
+    {
+      "id": "c1a2…",
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…",
+      "updatedAt": "2026-12-31T05:00:00.000Z"
+    }
+  ]
+}</pre></div></div>
+</div></details>
+<details class="op GET" id="parties.get"><summary><b class="m">GET</b><code>parties.get</code><span class="d">모집 글 하나와 파티원 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>기다리는 신청(pending)은 모집한 사람에게만 보내요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>모집 글 id</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "parties.get",
+  "session": "(세션 토큰)",
+  "id": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "party": {
+    "id": "t1…",
+    "raid": "세르카 하드",
+    "title": "세르카 같이 가요",
+    "author": "모험가하나",
+    "minItemLevel": 0,
+    "minCombatPower": 2650,
+    "capacity": 8,
+    "memberCount": 1,
+    "startAt": "2027-01-02T12:00:00.000Z",
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "state": "open",
+    "content": "편하게 신청해 주세요.",
+    "mine": true
+  },
+  "members": [
+    {
+      "id": "t1…",
+      "leader": true,
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…"
+    }
+  ],
+  "pending": [
+    {
+      "id": "a1…",
+      "name": "모험가둘",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…",
+      "message": "잘 부탁드려요"
+    }
+  ],
+  "application": null,
+  "characters": []
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li></ul></div></details>
+<details class="op POST" id="parties.create"><summary><b class="m">POST</b><code>parties.create</code><span class="d">파티 모집하기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>raidId</code></td><td>글자</td><td><b class="req">필수</b></td><td>난이도까지 붙인 레이드 id (예: serka:hard)</td></tr><tr><td><code>characterId</code></td><td>글자</td><td><b class="req">필수</b></td><td>파티에 갈 내 캐릭터 id</td></tr><tr><td><code>capacity</code></td><td>숫자</td><td><b class="req">필수</b></td><td>4 · 8 · 16 중 하나</td></tr><tr><td><code>startAt</code></td><td>시각</td><td><b class="req">필수</b></td><td>출발 시각. 지금보다 뒤</td></tr><tr><td><code>title</code></td><td>글자</td><td><b class="req">필수</b></td><td>최대 60자</td></tr><tr><td><code>content</code></td><td>글자</td><td><b class="req">필수</b></td><td>최대 1000자</td></tr><tr><td><code>minItemLevel</code></td><td>숫자</td><td>선택</td><td>최소 아이템 레벨. 비우면 조건 없음</td></tr><tr><td><code>minCombatPower</code></td><td>숫자</td><td>선택</td><td>최소 전투력. 레이드에 필요한 전투력보다 낮거나 비우면 그 전투력으로 맞춤</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "parties.create",
+  "session": "(세션 토큰)",
+  "raidId": "…",
+  "characterId": "…",
+  "capacity": 1,
+  "startAt": "2027-01-02T12:00:00.000Z",
+  "title": "…",
+  "content": "…",
+  "minItemLevel": 1,
+  "minCombatPower": 1
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "party": {
+    "id": "t1…",
+    "raid": "세르카 하드",
+    "title": "세르카 같이 가요",
+    "author": "모험가하나",
+    "minItemLevel": 0,
+    "minCombatPower": 2650,
+    "capacity": 8,
+    "memberCount": 1,
+    "startAt": "2027-01-02T12:00:00.000Z",
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "state": "open",
+    "content": "편하게 신청해 주세요.",
+    "mine": true
+  },
+  "members": [
+    {
+      "id": "t1…",
+      "leader": true,
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…"
+    }
+  ],
+  "pending": [
+    {
+      "id": "a1…",
+      "name": "모험가둘",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…",
+      "message": "잘 부탁드려요"
+    }
+  ],
+  "application": null,
+  "characters": []
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>COOLDOWN</code> 너무 빨리 다시 요청했어요</li></ul></div></details>
+<details class="op PUT" id="parties.setClosed"><summary><b class="m">PUT</b><code>parties.setClosed</code><span class="d">모집 마감하거나 다시 열기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>모집 글 id</td></tr><tr><td><code>closed</code></td><td>참/거짓</td><td><b class="req">필수</b></td><td>true면 마감, 아니면 다시 열기</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "parties.setClosed",
+  "session": "(세션 토큰)",
+  "id": "…",
+  "closed": true
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "party": {
+    "id": "t1…",
+    "raid": "세르카 하드",
+    "title": "세르카 같이 가요",
+    "author": "모험가하나",
+    "minItemLevel": 0,
+    "minCombatPower": 2650,
+    "capacity": 8,
+    "memberCount": 1,
+    "startAt": "2027-01-02T12:00:00.000Z",
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "state": "open",
+    "content": "편하게 신청해 주세요.",
+    "mine": true
+  },
+  "members": [
+    {
+      "id": "t1…",
+      "leader": true,
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…"
+    }
+  ],
+  "pending": [
+    {
+      "id": "a1…",
+      "name": "모험가둘",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…",
+      "message": "잘 부탁드려요"
+    }
+  ],
+  "application": null,
+  "characters": []
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>FORBIDDEN</code> 내가 쓴 것이 아니에요</li></ul></div></details>
+<details class="op DELETE" id="parties.delete"><summary><b class="m">DELETE</b><code>parties.delete</code><span class="d">모집 글 지우기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>바로 화면에서 사라지고, 30일 뒤 시트에서도 완전히 지워져요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>모집 글 id</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "parties.delete",
+  "session": "(세션 토큰)",
+  "id": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>FORBIDDEN</code> 내가 쓴 것이 아니에요</li></ul></div></details></section>
+<section><div class="head"><h2>applications</h2><small>파티 참가 신청</small><small class="t">주로 쓰는 시트: Applications</small></div><details class="op POST" id="applications.create"><summary><b class="m">POST</b><code>applications.create</code><span class="d">파티에 신청하기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>모집한 사람에게 알림이 가요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>모집 글 id</td></tr><tr><td><code>characterId</code></td><td>글자</td><td><b class="req">필수</b></td><td>신청할 내 캐릭터 id</td></tr><tr><td><code>message</code></td><td>글자</td><td>선택</td><td>남길 말. 최대 100자</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "applications.create",
+  "session": "(세션 토큰)",
+  "id": "…",
+  "characterId": "…",
+  "message": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "party": {
+    "id": "t1…",
+    "raid": "세르카 하드",
+    "title": "세르카 같이 가요",
+    "author": "모험가하나",
+    "minItemLevel": 0,
+    "minCombatPower": 2650,
+    "capacity": 8,
+    "memberCount": 1,
+    "startAt": "2027-01-02T12:00:00.000Z",
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "state": "open",
+    "content": "편하게 신청해 주세요.",
+    "mine": false
+  },
+  "members": [
+    {
+      "id": "t1…",
+      "leader": true,
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…"
+    }
+  ],
+  "pending": [],
+  "application": {
+    "status": "pending",
+    "name": "모험가둘"
+  },
+  "characters": [
+    {
+      "id": "c1a2…",
+      "name": "모험가둘",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…",
+      "updatedAt": "2026-12-31T05:00:00.000Z",
+      "reason": ""
+    }
+  ]
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>CLOSED</code> 모집이 끝났거나 인원이 찼어요</li></ul></div></details>
+<details class="op PUT" id="applications.cancel"><summary><b class="m">PUT</b><code>applications.cancel</code><span class="d">내 신청 취소하기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>모집 글 id</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "applications.cancel",
+  "session": "(세션 토큰)",
+  "id": "…"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "party": {
+    "id": "t1…",
+    "raid": "세르카 하드",
+    "title": "세르카 같이 가요",
+    "author": "모험가하나",
+    "minItemLevel": 0,
+    "minCombatPower": 2650,
+    "capacity": 8,
+    "memberCount": 1,
+    "startAt": "2027-01-02T12:00:00.000Z",
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "state": "open",
+    "content": "편하게 신청해 주세요.",
+    "mine": false
+  },
+  "members": [
+    {
+      "id": "t1…",
+      "leader": true,
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…"
+    }
+  ],
+  "pending": [],
+  "application": null,
+  "characters": [
+    {
+      "id": "c1a2…",
+      "name": "모험가둘",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…",
+      "updatedAt": "2026-12-31T05:00:00.000Z",
+      "reason": ""
+    }
+  ]
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li></ul></div></details>
+<details class="op PUT" id="applications.decide"><summary><b class="m">PUT</b><code>applications.decide</code><span class="d">신청 수락하거나 거절하기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>신청한 사람에게 결과 알림이 가요.</p><h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td><b class="req">필수</b></td><td>모집 글 id</td></tr><tr><td><code>applicationId</code></td><td>글자</td><td><b class="req">필수</b></td><td>신청 id</td></tr><tr><td><code>accept</code></td><td>참/거짓</td><td><b class="req">필수</b></td><td>true면 수락, false면 거절</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "applications.decide",
+  "session": "(세션 토큰)",
+  "id": "…",
+  "applicationId": "…",
+  "accept": true
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "party": {
+    "id": "t1…",
+    "raid": "세르카 하드",
+    "title": "세르카 같이 가요",
+    "author": "모험가하나",
+    "minItemLevel": 0,
+    "minCombatPower": 2650,
+    "capacity": 8,
+    "memberCount": 1,
+    "startAt": "2027-01-02T12:00:00.000Z",
+    "createdAt": "2026-12-31T05:00:00.000Z",
+    "state": "open",
+    "content": "편하게 신청해 주세요.",
+    "mine": true
+  },
+  "members": [
+    {
+      "id": "t1…",
+      "leader": true,
+      "name": "모험가하나",
+      "server": "루페온",
+      "className": "바드",
+      "itemLevel": 1712.5,
+      "combatPower": 2650.3,
+      "image": "https://…"
+    }
+  ],
+  "pending": [],
+  "application": null,
+  "characters": []
+}</pre></div></div>
+<h4>생길 수 있는 오류</h4><ul><li><code>BAD_REQUEST</code> 입력이 잘못됐어요</li><li><code>NOT_FOUND</code> 대상이 없거나 지워졌어요</li><li><code>FORBIDDEN</code> 내가 쓴 것이 아니에요</li><li><code>CLOSED</code> 모집이 끝났거나 인원이 찼어요</li></ul></div></details></section>
+<section><div class="head"><h2>notifications</h2><small>알림</small><small class="t">주로 쓰는 시트: Notifications</small></div><details class="op GET" id="notifications.count"><summary><b class="m">GET</b><code>notifications.count</code><span class="d">안 읽은 알림 수 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><p class="mute">따로 보내는 값이 없어요.</p>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "notifications.count",
+  "session": "(세션 토큰)"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "unread": 2
+}</pre></div></div>
+</div></details>
+<details class="op GET" id="notifications.list"><summary><b class="m">GET</b><code>notifications.list</code><span class="d">최근 알림 50개 보기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<p>type은 comment · reply · apply · leave · accepted · rejected 중 하나예요.</p><h4>보내는 값</h4><p class="mute">따로 보내는 값이 없어요.</p>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "notifications.list",
+  "session": "(세션 토큰)"
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "unread": 2,
+  "notifications": [
+    {
+      "id": "n1…",
+      "type": "comment",
+      "actor": "모험가둘",
+      "target": {
+        "type": "post",
+        "id": "p1…",
+        "title": "안녕하세요"
+      },
+      "isRead": false,
+      "createdAt": "2026-12-31T05:00:00.000Z"
+    }
+  ]
+}</pre></div></div>
+</div></details>
+<details class="op PUT" id="notifications.read"><summary><b class="m">PUT</b><code>notifications.read</code><span class="d">알림 읽음으로 바꾸기</span><svg class="lock" viewBox="0 0 20 20" role="img" aria-label="로그인 필요"><path d="M5 9V6a5 5 0 0 1 10 0v3h1v9H4V9zm2 0h6V6a3 3 0 0 0-6 0z"/></svg><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="body">
+<h4>보내는 값</h4><div class="scroll"><table><tr><th>이름</th><th>종류</th><th>필수</th><th>설명</th></tr><tr><td><code>id</code></td><td>글자</td><td>선택</td><td>알림 id 하나</td></tr><tr><td><code>all</code></td><td>참/거짓</td><td>선택</td><td>true면 모두 읽음</td></tr></table></div>
+<div class="two"><div><h4>요청 예시</h4><pre>{
+  "action": "notifications.read",
+  "session": "(세션 토큰)",
+  "id": "…",
+  "all": true
+}</pre></div><div><h4>응답 예시</h4><pre>{
+  "ok": true,
+  "unread": 0
+}</pre></div></div>
+</div></details></section>
+<section><div class="head"><h2>공통 오류</h2><small>실패하면 { ok: false, code, error } 모양으로 와요</small></div><ul><li><code>UNAUTHORIZED</code> 로그인이 필요하거나 만료됐어요</li><li><code>BUSY</code> 요청이 몰렸어요</li><li><code>CONFIG</code> 서버 설정이 빠졌어요</li><li><code>SERVER</code> 예상하지 못한 서버 오류예요</li></ul></section>
+<section><div class="head"><h2>데이터</h2><small>Google Sheets 시트와 속성의 역할</small></div><details class="tb"><summary><code>Users</code><span class="d">회원 · 속성 10개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>회원 번호</td></tr><tr><td><code>googleSub</code></td><td>구글 고유번호</td></tr><tr><td><code>email</code></td><td>이메일. 본인에게만 보냄</td></tr><tr><td><code>nickname</code></td><td>구글 닉네임</td></tr><tr><td><code>picture</code></td><td>프로필 사진 주소</td></tr><tr><td><code>mainCharacter</code></td><td>대표 캐릭터 이름</td></tr><tr><td><code>bio</code></td><td>소개글</td></tr><tr><td><code>isPublic</code></td><td>프로필 공개 여부</td></tr><tr><td><code>createdAt</code></td><td>가입한 시각</td></tr><tr><td><code>lastLoginAt</code></td><td>마지막 로그인</td></tr></table></div></details>
+<details class="tb"><summary><code>Characters</code><span class="d">원정대 캐릭터 · 속성 11개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>캐릭터 번호</td></tr><tr><td><code>userId</code></td><td>주인 → Users</td></tr><tr><td><code>name</code></td><td>캐릭터 이름</td></tr><tr><td><code>server</code></td><td>서버</td></tr><tr><td><code>className</code></td><td>직업</td></tr><tr><td><code>itemLevel</code></td><td>아이템 레벨</td></tr><tr><td><code>combatPower</code></td><td>전투력</td></tr><tr><td><code>image</code></td><td>캐릭터 그림 주소</td></tr><tr><td><code>detailJson</code></td><td>장비 정보 자리. 아직 안 씀</td></tr><tr><td><code>updatedAt</code></td><td>불러온 시각</td></tr><tr><td><code>raidLevels</code></td><td>고른 레이드 난이도 · 파티 여부</td></tr></table></div></details>
+<details class="tb"><summary><code>Posts</code><span class="d">커뮤니티 글 · 속성 8개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>글 번호</td></tr><tr><td><code>userId</code></td><td>글쓴이 → Users</td></tr><tr><td><code>category</code></td><td>자유 · 질문 · 공략</td></tr><tr><td><code>title</code></td><td>제목</td></tr><tr><td><code>content</code></td><td>내용</td></tr><tr><td><code>createdAt</code></td><td>쓴 시각</td></tr><tr><td><code>updatedAt</code></td><td>고친 시각</td></tr><tr><td><code>deletedAt</code></td><td>지운 시각</td></tr></table></div></details>
+<details class="tb"><summary><code>Comments</code><span class="d">댓글과 답글 · 속성 8개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>댓글 번호</td></tr><tr><td><code>targetType</code></td><td>어디에 단 댓글인지 (post)</td></tr><tr><td><code>targetId</code></td><td>글 번호 → Posts</td></tr><tr><td><code>parentId</code></td><td>답글이면 원래 댓글 번호</td></tr><tr><td><code>userId</code></td><td>쓴 사람 → Users</td></tr><tr><td><code>content</code></td><td>내용</td></tr><tr><td><code>createdAt</code></td><td>쓴 시각</td></tr><tr><td><code>deletedAt</code></td><td>지운 시각</td></tr></table></div></details>
+<details class="tb"><summary><code>Likes</code><span class="d">좋아요 · 속성 4개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>좋아요 번호</td></tr><tr><td><code>postId</code></td><td>글 → Posts</td></tr><tr><td><code>userId</code></td><td>누른 사람 → Users</td></tr><tr><td><code>createdAt</code></td><td>누른 시각</td></tr></table></div></details>
+<details class="tb"><summary><code>Follows</code><span class="d">팔로우 (아직 안 씀) · 속성 4개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>팔로우 번호</td></tr><tr><td><code>followerId</code></td><td>팔로우한 사람 → Users</td></tr><tr><td><code>followingId</code></td><td>팔로우받은 사람 → Users</td></tr><tr><td><code>createdAt</code></td><td>팔로우한 시각</td></tr></table></div></details>
+<details class="tb"><summary><code>Parties</code><span class="d">파티 모집 글 · 속성 14개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>모집 글 번호</td></tr><tr><td><code>userId</code></td><td>모집한 사람 → Users</td></tr><tr><td><code>raidId</code></td><td>레이드</td></tr><tr><td><code>title</code></td><td>제목</td></tr><tr><td><code>content</code></td><td>내용</td></tr><tr><td><code>minItemLevel</code></td><td>최소 아이템 레벨</td></tr><tr><td><code>capacity</code></td><td>모집 인원</td></tr><tr><td><code>startAt</code></td><td>출발 시각</td></tr><tr><td><code>status</code></td><td>open · closed</td></tr><tr><td><code>createdAt</code></td><td>쓴 시각</td></tr><tr><td><code>deletedAt</code></td><td>지운 시각</td></tr><tr><td><code>characterId</code></td><td>파티에 갈 캐릭터 → Characters</td></tr><tr><td><code>characterName</code></td><td>그 캐릭터 이름</td></tr><tr><td><code>minCombatPower</code></td><td>최소 전투력</td></tr></table></div></details>
+<details class="tb"><summary><code>Applications</code><span class="d">파티 신청 · 속성 8개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>신청 번호</td></tr><tr><td><code>partyId</code></td><td>모집 글 → Parties</td></tr><tr><td><code>userId</code></td><td>신청한 사람 → Users</td></tr><tr><td><code>characterId</code></td><td>신청한 캐릭터 → Characters</td></tr><tr><td><code>message</code></td><td>남긴 말</td></tr><tr><td><code>status</code></td><td>pending · accepted · rejected · canceled</td></tr><tr><td><code>createdAt</code></td><td>신청한 시각</td></tr><tr><td><code>updatedAt</code></td><td>상태가 바뀐 시각</td></tr></table></div></details>
+<details class="tb"><summary><code>Notifications</code><span class="d">알림 · 속성 8개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>알림 번호</td></tr><tr><td><code>userId</code></td><td>받는 사람 → Users</td></tr><tr><td><code>actorId</code></td><td>알림을 만든 사람 → Users</td></tr><tr><td><code>type</code></td><td>알림 종류</td></tr><tr><td><code>targetType</code></td><td>post · party</td></tr><tr><td><code>targetId</code></td><td>글이나 모집 글 번호</td></tr><tr><td><code>isRead</code></td><td>읽음 여부</td></tr><tr><td><code>createdAt</code></td><td>만든 시각</td></tr></table></div></details>
+<details class="tb"><summary><code>Sessions</code><span class="d">로그인 세션 · 속성 4개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>tokenHash</code></td><td>세션 토큰을 바꿔 적은 값(해시)</td></tr><tr><td><code>userId</code></td><td>주인 → Users</td></tr><tr><td><code>expiresAt</code></td><td>끝나는 시각. 14일 뒤</td></tr><tr><td><code>createdAt</code></td><td>만든 시각</td></tr></table></div></details>
+<details class="tb"><summary><code>WeeklyChecks</code><span class="d">주간 숙제 체크 · 속성 7개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>체크 번호</td></tr><tr><td><code>userId</code></td><td>회원 → Users</td></tr><tr><td><code>characterId</code></td><td>캐릭터 → Characters</td></tr><tr><td><code>weekStart</code></td><td>그 주의 시작일(수요일)</td></tr><tr><td><code>raidId</code></td><td>레이드</td></tr><tr><td><code>gold</code></td><td>번 골드 자리. 아직 안 씀</td></tr><tr><td><code>checkedAt</code></td><td>체크한 시각</td></tr></table></div></details>
+<details class="tb"><summary><code>GrowthLogs</code><span class="d">성장 기록 · 속성 5개</span><svg class="arrow" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="scroll"><table><tr><th>속성</th><th>역할</th></tr><tr><td><code>id</code></td><td>기록 번호</td></tr><tr><td><code>characterId</code></td><td>캐릭터 → Characters</td></tr><tr><td><code>date</code></td><td>날짜. 값이 바뀐 날만 저장</td></tr><tr><td><code>itemLevel</code></td><td>그날 아이템 레벨</td></tr><tr><td><code>combatPower</code></td><td>그날 전투력</td></tr></table></div></details></section>
+</main></body></html>
