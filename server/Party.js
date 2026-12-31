@@ -34,10 +34,13 @@ function listParties(body, user) {
   };
 }
 
+/** 파티로 갈 수 있는 난이도만 모집한다 */
+const partyRaids = () => RAID_LEVELS.filter((raid) => raid.modes.indexOf("party") !== -1);
+
 /** 모집 글 작성 창에 필요한 것: 레이드 목록과 내 캐릭터 */
 function getPartyOptions(body, user) {
   return {
-    raids: RAIDS.map((raid) => ({ id: raid.id, name: raid.name, minLevel: raid.minLevel })),
+    raids: partyRaids(),
     capacities: PARTY_CAPACITIES,
     characters: listCharacters(user.id),
   };
@@ -77,7 +80,7 @@ function getParty(body, user) {
 }
 
 function createParty(body, user) {
-  const raid = RAIDS.find((r) => r.id === body.raidId);
+  const raid = partyRaids().find((r) => r.id === body.raidId);
   if (!raid) throw new AppError("BAD_REQUEST", "레이드를 골라 주세요.");
   const capacity = Number(body.capacity);
   if (PARTY_CAPACITIES.indexOf(capacity) === -1) throw new AppError("BAD_REQUEST", "모집 인원을 골라 주세요.");
@@ -90,16 +93,16 @@ function createParty(body, user) {
     startAt: startAt.toISOString(),
     title: requireText(body.title, PARTY_TITLE_MAX, "제목").replace(/\s+/g, " "),
     content: requireText(body.content, PARTY_CONTENT_MAX, "내용"),
-    // 입장 레벨보다 낮은 조건은 뜻이 없어 입장 레벨로 맞춘다
-    minItemLevel: Math.max(raid.minLevel, partyNumber(body.minItemLevel, "최소 아이템 레벨")),
-    minCombatPower: partyNumber(body.minCombatPower, "최소 전투력"),
+    minItemLevel: partyNumber(body.minItemLevel, "최소 아이템 레벨"),
+    // 레이드에 필요한 전투력보다 낮은 조건은 뜻이 없어 그 전투력으로 맞춘다
+    minCombatPower: Math.max(raid.minPower, partyNumber(body.minCombatPower, "최소 전투력")),
   };
   checkCooldown("party", user.id);
 
   const id = Utilities.getUuid();
   withLock(() => {
     const character = requireMyCharacter(body.characterId, user);
-    if (character.itemLevel < raid.minLevel) throw new AppError("BAD_REQUEST", "이 캐릭터는 아직 " + raid.name + "에 입장할 수 없어요.");
+    if ((Number(character.combatPower) || 0) < raid.minPower) throw new AppError("BAD_REQUEST", "이 캐릭터는 " + raid.name + "에 갈 전투력이 부족해요.");
     insertRow("Parties", Object.assign({
       id,
       userId: user.id,
@@ -183,13 +186,12 @@ function decideApplication(body, user) {
 }
 
 function partyView(party, applications) {
-  const raid = RAIDS.find((r) => r.id === party.raidId);
   return {
     id: party.id,
-    raid: raid ? raid.name : "없어진 레이드",
+    raid: raidName(party.raidId),
     title: party.title,
     author: party.characterName,
-    minItemLevel: party.minItemLevel,
+    minItemLevel: party.minItemLevel || 0,
     minCombatPower: party.minCombatPower || 0,
     capacity: party.capacity,
     memberCount: memberCount(party, applications),

@@ -76,6 +76,7 @@ function saveCharacters(userId, roster) {
       image: profile.image,
       detailJson: before.detailJson,
       updatedAt: now.toISOString(),
+      raidLevels: before.raidLevels,
     };
   });
 

@@ -2,7 +2,7 @@
 
 const SCHEMA = {
   Users: ["id", "googleSub", "email", "nickname", "picture", "mainCharacter", "bio", "isPublic", "createdAt", "lastLoginAt"],
-  Characters: ["id", "userId", "name", "server", "className", "itemLevel", "combatPower", "image", "detailJson", "updatedAt"],
+  Characters: ["id", "userId", "name", "server", "className", "itemLevel", "combatPower", "image", "detailJson", "updatedAt", "raidLevels"],
   Posts: ["id", "userId", "category", "title", "content", "createdAt", "updatedAt", "deletedAt"],
   Comments: ["id", "targetType", "targetId", "parentId", "userId", "content", "createdAt", "deletedAt"],
   Likes: ["id", "postId", "userId", "createdAt"],

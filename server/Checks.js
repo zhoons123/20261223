@@ -12,20 +12,58 @@ function weekOf(now) {
   return { weekStart: day.toISOString().slice(0, 10), resetAt: resetAt.toISOString() };
 }
 
-/** 레벨 순으로 정렬된 내 캐릭터에 숙제를 붙인다. 상위 캐릭터가 아니면 raids는 null */
+/** 내 캐릭터마다 숙제를 붙인다. 입장할 수 있는 레이드가 없으면 raids는 null */
 function attachRaids(userId, characters, weekStart) {
   const done = {};
   readRows("WeeklyChecks").forEach((row) => {
     if (row.userId === userId && row.weekStart === weekStart) done[row.characterId + "|" + row.raidId] = true;
   });
-  return characters.map((c, rank) => {
-    if (rank >= RAID_CHARACTER_COUNT) return Object.assign({}, c, { raids: null });
-    const isDone = (raid) => Boolean(done[c.id + "|" + raid.id]);
-    const visible = raidsForLevel(c.itemLevel);
-    // 레벨이 올라 목록에서 밀려난 레이드도 이번 주에 체크했으면 계속 보여 준다
-    const raids = RAIDS.filter((raid) => visible.indexOf(raid) !== -1 || isDone(raid))
-      .map((raid) => ({ id: raid.id, name: raid.name, done: isDone(raid) }));
-    return Object.assign({}, c, { raids });
+  const chosen = {};
+  readRows("Characters").forEach((row) => { if (row.userId === userId) chosen[row.id] = chosenLevels(row); });
+  return characters.map((c) => {
+    const raids = raidsForPower(c.combatPower, chosen[c.id])
+      .map((raid) => Object.assign(raid, { done: Boolean(done[c.id + "|" + raid.id]) }));
+    return Object.assign({}, c, { raids: raids.length > 0 ? raids : null });
+  });
+}
+
+/** 캐릭터가 고른 난이도와 파티 여부. 시트에는 "serka:hard,serka:party"처럼 적는다 */
+function chosenLevels(row) {
+  return String(row.raidLevels || "").split(",").filter(Boolean);
+}
+
+/** 레이드의 난이도를 고른다. 전투력으로 모든 난이도를 갈 수 있는 레이드만 고를 수 있다. 다음 주에도 그대로 남는다 */
+function setRaidLevel(body, user) {
+  return chooseRaid(body, user, (raid) => {
+    const level = raid.levels.length > 1 && raid.levels.find((l) => l.id === body.level);
+    if (!level) throw new AppError("BAD_REQUEST", "이 캐릭터가 고를 수 없는 난이도예요.");
+    return { level, party: raid.party };
+  });
+}
+
+/** 동료로 갈지 파티로 갈지 고른다. 난이도는 그 방법으로 갈 수 있는 가장 높은 것으로 바뀐다 */
+function setRaidMode(body, user) {
+  return chooseRaid(body, user, (raid) => {
+    const mode = body.party === true ? "party" : body.party === false ? "solo" : "";
+    const level = raid.levels.filter((l) => l.modes.indexOf(mode) !== -1).pop();
+    if (!level) throw new AppError("BAD_REQUEST", "이 캐릭터는 그 방법으로 갈 수 있는 난이도가 없어요.");
+    return { level, party: body.party };
+  });
+}
+
+/** pick이 고른 난이도와 파티 여부를 캐릭터에 저장한다 */
+function chooseRaid(body, user, pick) {
+  return withLock(() => {
+    const row = findRow("Characters", (c) => c.id === body.characterId && c.userId === user.id);
+    const raid = row && raidsForPower(row.combatPower, chosenLevels(row)).find((r) => r.id === body.raidId);
+    if (!raid) throw new AppError("BAD_REQUEST", "이 캐릭터가 갈 수 없는 레이드예요.");
+    const { level, party } = pick(raid);
+    const chosen = chosenLevels(row).filter((id) => id.split(":")[0] !== raid.id);
+    // 가장 높은 난이도는 적지 않는다. 전투력이 오르면 저절로 더 높은 난이도가 나오게
+    if (level !== raid.levels[raid.levels.length - 1]) chosen.push(raid.id + ":" + level.id);
+    if (party) chosen.push(raid.id + ":party");
+    updateRow("Characters", row, { raidLevels: chosen.join(",") });
+    return {};
   });
 }
 
@@ -49,7 +87,7 @@ function setCheck(body, user) {
       return {};
     }
     if (character.raids.filter((r) => r.done).length >= WEEKLY_CLEARS_PER_CHARACTER) {
-      throw new AppError("LIMIT", "한 캐릭터는 한 주에 " + WEEKLY_CLEARS_PER_CHARACTER + "개까지 체크할 수 있어요.");
+      throw new AppError("LIMIT", "골드를 받는 레이드는 캐릭터마다 한 주에 " + WEEKLY_CLEARS_PER_CHARACTER + "개까지예요.");
     }
     insertRow("WeeklyChecks", {
       id: Utilities.getUuid(),
@@ -57,7 +95,7 @@ function setCheck(body, user) {
       characterId: character.id,
       weekStart,
       raidId: raid.id,
-      gold: "", // 골드 보상표가 정해지면 체크한 때의 골드를 적는다
+      gold: "", // 골드는 고른 난이도로 화면에서 계산한다. 지난주 기록이 필요해지면 적는다
       checkedAt: now.toISOString(),
     });
     return {};
