@@ -17,7 +17,7 @@
 | 프론트엔드 | React (Vite), Vercel 배포 |
 | 백엔드 | Google Apps Script 웹앱 (`doGet` · `doPost`) |
 | 데이터베이스 | Google Sheets — 시트 하나 = 테이블 하나 |
-| 필수 ① Gemini AI | AI 도우미 — 숙제 순서 · 성장 방향 추천 |
+| 필수 ① Gemini AI | 쓸 곳을 다시 정하는 중 (서버 기능은 있고, AI 도우미 화면은 2026-12-31 삭제) |
 | 필수 ② 구글 소셜 로그인 | ID 토큰을 Apps Script에서 검증하고 `Users`에 저장 |
 | 필수 ③ PWA | `vite-plugin-pwa`로 설치 · 기본 화면 캐시 |
 
@@ -33,7 +33,6 @@
 | 모험가 찾기 | `/users` · `/users/:id` | 유저 검색, 프로필(원정대 구경 · 팔로우) |
 | 커뮤니티 | `/posts` · `/posts/:id` | 게시글 · 댓글 · 대댓글 · 좋아요 |
 | 파티 모집 | `/parties` · `/parties/:id` | 모집 글 · 참가 신청 · 신청자 수락/거절 |
-| AI 도우미 | `/ai` | 내 원정대를 바탕으로 한 성장 분석 · 숙제 추천 |
 | 알림 | `/notifications` | 댓글 · 파티 신청 · 신청 결과 · 새 팔로워 |
 
 로그인하지 않으면 로그인 화면만 보인다.
@@ -50,11 +49,11 @@
 | P0 | 원정대 등록 · 조회 | 대표 캐릭터 이름을 넣으면 원정대를 불러와 `Characters`에 저장하고 화면에 보인다 |
 | P1 | 대표 캐릭터 지정 | 원정대 카드의 왕관을 누르면 대표가 바뀌고, 커뮤니티처럼 다른 회원에게 보이는 이름은 대표 캐릭터 닉네임이다. 본인 화면 우상단에만 구글 닉네임이 보인다 |
 | P0 | 날짜별 성장 저장 | 원정대를 불러올 때 아이템 레벨 · 전투력이 **바뀐 날만** `GrowthLogs`에 한 줄 저장한다. 기록이 없는 날은 바로 전 값과 같다 (그래프는 P2) |
-| P1 | 주간 숙제 · 골드 | 아이템 레벨 상위 6명의 레이드 체크(캐릭터마다 3개까지) · 진행률, 수요일 06:00(KST) 초기화. 골드 계산은 보상표가 정해지면 |
-| P1 | Gemini 추천 | 원정대 전체, 또는 카드 · 체크박스 목록 · 직접 입력으로 고른 캐릭터들만 추천을 받고, 실패하면 안내 문구가 나온다 |
+| P1 | 주간 숙제 · 골드 | 모든 캐릭터의 레이드 체크(전투력으로 갈 수 있는 가장 높은 난이도, 모든 난이도를 갈 수 있는 레이드는 난이도 선택, 동료 · 파티 선택(노말은 동료만, 나이트메어는 파티만. 바꾸면 그 방법으로 갈 수 있는 가장 높은 난이도로), 골드를 받는 레이드는 상위 6명과 상관없이 캐릭터마다 주 2개까지) · 진행률, 수요일 06:00(KST) 초기화. 체크한 레이드의 귀속 · 원정대 · 합계 골드를 카드 밑과 숙제 제목 줄(원정대 전체)에 표시 |
+| P1 | Gemini 활용 | 원정대 창의 AI 도우미 화면은 쓸모가 적어 삭제 (사용자 결정, 2026-12-31). 서버의 `ai.recommend`는 남겨 두고, 다른 곳에 쓸 방법을 정한다 |
 | P1 | 캐릭터 검색 | 닉네임을 넣으면 그 캐릭터의 정보만 보인다. 한 사람이 1분에 10번, 같은 이름은 5분 동안 저장된 결과를 쓴다 |
 | P1 | 게시글 · 댓글 · 좋아요 | 자유 · 질문 · 공략으로 나눠 쓰기, 내 글 수정/삭제, 답글, 좋아요는 한 사람이 한 번. 글쓴이는 구글 이름 대신 대표 캐릭터 이름으로 보인다 |
-| P1 | 파티 모집 · 신청 관리 | 레이드와 그 레이드에 갈 내 캐릭터를 고르고 글을 쓴다(글쓴이 이름 = 고른 캐릭터). 최소 아이템 레벨 · 전투력을 넘는 캐릭터만 신청 → 글쓴이가 수락/거절, 정원이 차면 자동 마감 |
+| P1 | 파티 모집 · 신청 관리 | 파티로 갈 수 있는 레이드(노말 제외)와 그 레이드에 갈 내 캐릭터를 고르고 글을 쓴다(글쓴이 이름 = 고른 캐릭터). 최소 아이템 레벨 · 전투력을 넘는 캐릭터만 신청 → 글쓴이가 수락/거절, 정원이 차면 자동 마감 |
 | P1 | 알림 | 댓글 · 파티 신청 · 신청 결과가 쌓이고 읽음 처리된다 |
 | P1 | PWA | 휴대폰 홈 화면에 설치되고 앱처럼 열린다 |
 | P2 | 모험가 찾기 · 원정대 구경 | 공개로 둔 원정대만 보인다 |
@@ -77,7 +76,7 @@
 | 시트 | 저장할 데이터 | 열 |
 |---|---|---|
 | `Users` | 회원 정보 | `id` · `googleSub` · `email` · `nickname` · `picture` · `mainCharacter` · `bio` · `isPublic` · `createdAt` · `lastLoginAt` |
-| `Characters` | 유저별 캐릭터 | `id` · `userId` · `name` · `server` · `className` · `itemLevel` · `combatPower` · `image` · `detailJson` · `updatedAt` |
+| `Characters` | 유저별 캐릭터 | `id` · `userId` · `name` · `server` · `className` · `itemLevel` · `combatPower` · `image` · `detailJson` · `updatedAt` · `raidLevels`(고른 난이도 · 파티 여부) |
 | `Posts` | 게시글 | `id` · `userId` · `category` · `title` · `content` · `createdAt` · `updatedAt` · `deletedAt` |
 | `Comments` | 댓글 · 대댓글 | `id` · `targetType`(post/roster) · `targetId` · `parentId` · `userId` · `content` · `createdAt` · `deletedAt` |
 | `Likes` | 좋아요 | `id` · `postId` · `userId` · `createdAt` |
@@ -106,7 +105,7 @@
 
 ## 5. 서버 (Apps Script)
 
-모든 요청은 `doPost` 하나로 받고 `action`으로 나눈다. `doGet`은 동작 확인용.
+모든 요청은 `doPost` 하나로 받고 `action`으로 나눈다. `doGet`은 API 문서(`server/ApiDoc.html`)를 보여 준다.
 
 ```
 요청  { action: 'posts.list', session: '...', ...데이터 }
@@ -120,7 +119,7 @@
 |---|---|
 | 로그인 | `auth.login` · `auth.me` · `auth.logout` |
 | 홈 | `home.get` |
-| 원정대 | `roster.sync` · `roster.list` · `roster.setMain` · `checks.set` · `growth.list` |
+| 원정대 | `roster.sync` · `roster.list` · `roster.setMain` · `checks.set` · `raids.setLevel` · `raids.setMode` · `growth.list` |
 | 커뮤니티 | `posts.list/get/create/update/delete` · `comments.create/delete` · `likes.set` |
 | 파티 | `parties.list/options/get/create/setClosed/delete` · `applications.create/cancel/decide` |
 | 캐릭터 검색 | `characters.search` |
@@ -129,7 +128,7 @@
 
 ### 외부 API
 - **로스트아크 오픈 API**: 서버에서만 호출. `GET /characters/{이름}/siblings`, `GET /armories/characters/{이름}/profiles`. 모든 회원이 키 하나(1분 100회)를 나눠 쓴다. 저장한 지 6시간이 지났을 때만 저절로 다시 받고, 새로고침은 한 사람이 1분에 한 번. 전투력 · 모습은 모든 캐릭터를 받고, 한도에 걸려 못 받은 캐릭터가 있으면 몇 명인지 알려 준다.
-- **Gemini API**: 서버에서만 호출. 한 사람이 하루 10번. `gemini-3.8-flash`를 쓰고 붐비면 더 가벼운 모델로 차례로 넘어가며(`server/Ai.js`의 `GEMINI_MODELS`), 모두 붐비면 한 번 더 시도한다. 캐릭터 이름 · 직업 · 레벨 · 전투력 · 숙제 현황만 보내고 이메일 · 닉네임은 보내지 않는다(무료 등급에 보낸 내용은 Google 제품 개선에 쓰일 수 있음). AI가 말한 캐릭터 · 레이드가 실제로 있는지 서버가 확인하고, 없으면 뺀다.
+- **Gemini API**: 서버에서만 호출. 한 사람이 하루 10번. 빠른 `gemini-3.5-flash-lite`부터 쓰고 늦거나 붐비면 다음 모델로 차례로 넘어가며(`server/Ai.js`의 `GEMINI_MODELS`), 모두 붐비면 한 번 더 시도한다. 캐릭터 이름 · 직업 · 레벨 · 전투력 · 숙제 현황만 보내고 이메일 · 닉네임은 보내지 않는다(무료 등급에 보낸 내용은 Google 제품 개선에 쓰일 수 있음). AI가 말한 캐릭터 · 레이드가 실제로 있는지 서버가 확인하고, 없으면 뺀다.
 
 ---
 
@@ -184,8 +183,8 @@ ARKive-Plus/
 
 ### 미정 사항
 
-- [ ] 게임 시스템 변경에 맞춘 레이드 목록 · 규칙 — 지금은 크롬 확장 ARKive의 값을 그대로 쓴다. `server/Raids.js`만 고치면 된다
-- [ ] 레이드별 골드 보상표 — 골드 계산에 필요 (난이도별로 나눌지도)
+- [x] 게임 시스템 변경에 맞춘 레이드 목록 · 규칙 — 2026-12-31부터 입장 레벨 없이 전투력만으로 나눈다(성당 · 세르카 · 벨가르딘). 바뀌면 `server/Raids.js`만 고치면 된다
+- [x] 레이드별 골드 보상표 — 2026-12-31 받음. 난이도마다 전체 골드와 파티로 갔을 때 유통되는 골드를 `server/Raids.js`에 적는다(더보기 비용은 넣지 않음)
 - [ ] 원정대 공개 기본값 — 공개 / 비공개
 - [ ] 캐릭터 주인 확인 — API로는 본인 캐릭터인지 알 수 없어 남의 이름도 등록할 수 있다. 그대로 둘지, 같은 캐릭터는 한 명만 등록하게 할지
 - [ ] 다른 유저 원정대에 다는 댓글 — `Comments`의 `targetType`으로 자리는 마련해 둠, P1에 넣을지 P2로 둘지
