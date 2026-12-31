@@ -1,5 +1,5 @@
 .roster {
-  max-width: 1120px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 28px 20px 64px;
 }
@@ -53,8 +53,7 @@
   font-weight: 700;
 }
 
-.roster-form input,
-.picker-box > input {
+.roster-form input {
   flex: 1 1 200px;
   min-width: 0;
   padding: 10px 12px;
@@ -114,7 +113,7 @@
   display: flex;
 }
 
-/* 이름 버튼을 카드 위쪽 전체로 넓혀 어디를 눌러도 선택되게 한다 */
+/* 이름 버튼을 카드 위쪽 전체로 넓혀 어디를 눌러도 되게 한다 */
 .pick {
   overflow: hidden;
   max-width: 100%;
@@ -193,22 +192,290 @@
   }
 }
 
-/* 서버와 직업 글자가 왕관 밑으로 들어가지 않게 한다 */
-.characters li:has(.crown) .info > .muted:first-child {
-  padding-right: 24px;
+/* 원정대 창의 카드 */
+.roster section > .job-cards {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 960px) {
+  .roster section > .job-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .roster section > .job-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* 이름은 자르지 않는다. 자리가 모자라면 다음 줄로 넘긴다 */
+.job-cards h3,
+.job-cards .pick {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+
+.job-cards li {
+  border: 1px solid #cfd6e0;
+  border-radius: 14px;
+  box-shadow: 0 1px 3px rgb(28 42 64 / 10%);
+}
+
+/* 마우스를 올렸을 때와 키보드로 갔을 때의 테두리가 같다 */
+.job-cards li:hover,
+.job-cards li:has(.pick:focus-visible) {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.job-cards .pick:hover::after,
+.job-cards .pick:focus-visible::after {
+  outline: none;
+}
+
+/* 한 장을 펼쳐도 옆 카드가 같이 늘어나지 않게 한다 */
+.folding {
+  align-items: start;
+}
+
+.roster .fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-right: 4px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chevron {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border: solid var(--accent);
+  border-width: 0 2.5px 2.5px 0;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+li:has([aria-expanded='true']) .chevron {
+  transform: translateY(25%) rotate(225deg);
+}
+
+.job-summary {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 18px;
+}
+
+.job-icon {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  color: var(--accent);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: center;
+  text-wrap: balance;
+  word-break: break-all;
+}
+
+/* 그림을 틀로 써서 아이콘 모양만 색칠한다 */
+.job-icon .glyph {
+  width: 100%;
+  height: 100%;
+  background: currentcolor;
+  mask: center / contain no-repeat;
+}
+
+.job-summary .info {
+  padding: 0;
+}
+
+.job-summary .info h3 {
+  margin: 2px 0 0;
+  font-size: 18px;
+}
+
+/* 레이드 체크칸을 위쪽 정보와 같은 선에 맞춘다 */
+.job-cards .raids {
+  padding: 8px 18px;
+}
+
+/* 첫 줄이 왕관 밑으로 들어가지 않게 한다 */
+.job-cards li:has(.crown) .info > .muted {
+  padding-right: 26px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+  gap: 6px 8px;
+  margin: 12px 0 0;
+}
+
+.stats dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats .level {
+  color: var(--accent);
+  font-weight: 800;
 }
 
 .raids {
   display: grid;
-  grid-template-columns: 1fr 1fr;
   margin: 0;
   padding: 6px 14px;
   border: 0;
   border-top: 1px solid #c9d0da;
 }
 
+.raid {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.raid select {
+  min-width: 110px;
+  padding: 4px 26px 4px 10px;
+  border: 1px solid #8c99ab;
+  border-radius: 8px;
+  color: inherit;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%232a4b7c' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 9px center / 10px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  appearance: none;
+}
+
+.mode {
+  display: flex;
+  flex: none;
+  padding: 2px;
+  border: 1px solid #8c99ab;
+  border-radius: 999px;
+  color: var(--muted);
+  background: #fff;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.mode span {
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.mode .on {
+  color: #fff;
+  background: var(--accent);
+}
+
+.mode:disabled {
+  border-color: #cfd6e0;
+  color: #b3bcc9;
+  background: transparent;
+  opacity: 1;
+}
+
+.mode:disabled .on {
+  color: var(--text);
+  background: #dde3eb;
+}
+
+/* 체크한 레이드로 받는 골드 */
+.gold {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 18px 12px;
+  border-top: 1px solid #c9d0da;
+}
+
+/* 원정대 전체 골드: 숙제 제목 줄의 오른쪽 끝에 한 줄로 */
+.gold-sum {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  margin: 0 0 0 auto;
+}
+
+.gold-sum div {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.gold dt,
+.gold-sum dt {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.gold dd,
+.gold-sum dd {
+  margin: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+dl .sum dd {
+  color: #8a5f00;
+}
+
+/* 이번 주 골드를 다 받아 더 체크할 수 없는 레이드 */
+.raid.locked {
+  opacity: 0.45;
+}
+
+/* 카드가 좁으면 레이드 이름을 윗줄에 둔다 */
+.roster .job-cards li {
+  container-type: inline-size;
+}
+
+@container (max-width: 345px) {
+  .raid {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-bottom: 8px;
+  }
+
+  .raids .raid label {
+    flex-basis: 100%;
+  }
+}
+
+/* 고를 수 없는 난이도: 글자는 그대로 읽히게 두고 화살표와 테두리만 흐리게 */
+.raid select:disabled {
+  border-color: #cfd6e0;
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' fill='none' stroke='%23c3cad5' stroke-width='2'%3E%3Cpath d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+  opacity: 1;
+}
+
 .raids label {
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 8px;
   min-height: 36px;
@@ -274,7 +541,7 @@
   white-space: nowrap;
 }
 
-.info .level {
+.info > .level {
   color: var(--accent);
   font-size: 20px;
   font-weight: 800;

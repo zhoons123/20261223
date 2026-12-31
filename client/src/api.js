@@ -60,6 +60,8 @@ export async function fetchMe() {
 
 export const fetchRoster = () => callApi('roster.list')
 export const setCheck = (check) => callApi('checks.set', check)
+export const setRaidLevel = (choice) => callApi('raids.setLevel', choice)
+export const setRaidMode = (choice) => callApi('raids.setMode', choice)
 export const fetchAdvice = (characters) => callApi('ai.recommend', { characters })
 export const searchCharacter = (name) => callApi('characters.search', { name })
 export const setMainCharacter = (characterId) => callApi('roster.setMain', { characterId })

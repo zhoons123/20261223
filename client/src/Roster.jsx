@@ -1,24 +1,53 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchRoster, hasSession, setCheck, setMainCharacter, syncRoster } from './api'
+import { fetchRoster, hasSession, setCheck, setMainCharacter, setRaidLevel, setRaidMode, syncRoster } from './api'
 import { loadSaved, saveLocal } from './cache'
-import Advice from './Advice'
-import CharacterSummary from './CharacterSummary'
-import { doneCount, homeworkOf, resetText } from './homework'
-import { dateText, levelText, splitNames } from './text'
+import JobSummary from './JobSummary'
+import { doneCount, goldOf, homeworkOf } from './homework'
+import { dateText } from './text'
 import './Roster.css'
 
 const STALE_MS = 6 * 60 * 60 * 1000
+const OPEN_COUNT = 6 // 숙제를 늘 펼쳐 두는 캐릭터 수 (아이템 레벨 상위)
 
+/** 동료나 파티로 갈 수 있는 가장 높은 난이도. 없으면 undefined */
+const highestLevel = (raid, party) => raid.levels.findLast((level) => level.modes.includes(party ? 'party' : 'solo'))
 
-function CharacterCard({ character: c, clearLimit, isMain, crownDisabled, selected, onMain, onSelect, onCheck }) {
-  const full = c.raids && doneCount(c.raids) >= clearLimit
+/** 동료 / 파티 스위치. 반대쪽으로 갈 수 있는 난이도가 없으면 고정된다 */
+function ModeSwitch({ raid, label, locked, onChange }) {
+  const { party } = raid
+  const fixed = !highestLevel(raid, !party)
   return (
-    <li className={selected ? 'selected' : undefined}>
-      <CharacterSummary character={c}>
+    <button type="button" className="mode" role="switch" aria-checked={party} aria-label={`${label} 파티로 가기`} disabled={fixed || locked} title={fixed && !locked ? `이 난이도는 ${party ? '파티' : '동료'}로만 갈 수 있어요` : undefined} onClick={() => onChange(!party)}>
+      <span className={party ? undefined : 'on'}>동료</span>
+      <span className={party ? 'on' : undefined}>파티</span>
+    </button>
+  )
+}
+
+/** 골드 세 칸: 귀속 · 원정대 · 합계 */
+function Gold({ gold, className, label }) {
+  return (
+    <dl className={className} aria-label={label}>
+      <div><dt>귀속</dt><dd>{gold.bound.toLocaleString()}G</dd></div>
+      <div><dt>원정대</dt><dd>{gold.tradable.toLocaleString()}G</dd></div>
+      <div className="sum"><dt>합계</dt><dd>{gold.total.toLocaleString()}G</dd></div>
+    </dl>
+  )
+}
+
+/** foldable: 카드를 누를 때마다 숙제를 펼치고 접는다 */
+function CharacterCard({ character: c, clearLimit, foldable, isMain, crownDisabled, unfolded, onMain, onFold, onCheck, onLevel, onMode }) {
+  const full = c.raids && doneCount(c.raids) >= clearLimit
+  const folds = foldable && c.raids !== null
+  const open = c.raids && (!folds || unfolded)
+  const gold = open && goldOf(c.raids)
+  return (
+    <li>
+      <JobSummary character={c} footer={folds && <p className="fold">숙제 {c.done} / {c.total}<span className="chevron" aria-hidden="true" /></p>}>
         <h3>
-          <button type="button" className="pick" aria-pressed={selected} title="AI 추천받을 캐릭터로 선택" onClick={() => onSelect(c.name)}>{c.name}</button>
+          {folds ? <button type="button" className="pick" aria-expanded={unfolded} title={unfolded ? '숙제 접기' : '숙제 펼치기'} onClick={() => onFold(c.id)}>{c.name}</button> : c.name}
         </h3>
-      </CharacterSummary>
+      </JobSummary>
       <button
         type="button"
         className="crown"
@@ -30,18 +59,31 @@ function CharacterCard({ character: c, clearLimit, isMain, crownDisabled, select
       >
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l4.8 4.2L12 4l4.2 7.2L21 7l-2 11.5H5z" /></svg>
       </button>
-      {c.raids && (
+      {open && (
         <fieldset className="raids">
           <legend className="sr-only">{c.name} 주간 레이드</legend>
-          {c.raids.length === 0 && <p className="muted">입장할 수 있는 레이드가 없어요.</p>}
-          {c.raids.map((raid) => (
-            <label key={raid.id}>
-              <input type="checkbox" checked={raid.done} disabled={full && !raid.done} onChange={(e) => onCheck(c.id, raid.id, e.target.checked)} />
-              {raid.name}
-            </label>
-          ))}
+          {c.raids.map((raid) => {
+            const locked = full && !raid.done // 이번 주 골드를 다 받았다
+            return (
+              <div className={locked ? 'raid locked' : 'raid'} key={raid.id} title={locked ? `이번 주 골드 레이드 ${clearLimit}개를 모두 체크했어요` : undefined}>
+                <label>
+                  <input type="checkbox" checked={raid.done} disabled={locked} onChange={(e) => onCheck(c.id, raid.id, e.target.checked)} />
+                  {raid.levels ? raid.raidName : raid.name}
+                </label>
+                {raid.levels?.[0].modes && (
+                  <ModeSwitch raid={raid} label={`${c.name} ${raid.raidName}`} locked={locked} onChange={(party) => onMode(c.id, raid, party)} />
+                )}
+                {raid.levels && (
+                  <select aria-label={`${c.name} ${raid.raidName} 난이도`} value={raid.level} disabled={locked || raid.levels.length < 2} title={!locked && raid.levels.length < 2 ? '전투력으로 모든 난이도를 갈 수 있으면 고를 수 있어요' : undefined} onChange={(e) => onLevel(c.id, raid, e.target.value)}>
+                    {raid.levels.map((level) => <option key={level.id} value={level.id}>{level.name}</option>)}
+                  </select>
+                )}
+              </div>
+            )
+          })}
         </fieldset>
       )}
+      {gold?.total > 0 && <Gold className="gold" gold={gold} label={`${c.name} 이번 주 획득 골드`} />}
     </li>
   )
 }
@@ -60,7 +102,7 @@ function Roster({ onExpired, onChange }) {
   const [editing, setEditing] = useState(false)
   const [syncing, setSyncing] = useState(false)
   const [error, setError] = useState('')
-  const [target, setTarget] = useState('') // AI 추천을 받을 캐릭터 이름들. "이름, 이름"
+  const [unfolded, setUnfolded] = useState([]) // 숙제를 펼친 캐릭터의 id
   const [saving, setSaving] = useState(0)
   const queue = useRef(Promise.resolve())
   const saveFailed = useRef(false)
@@ -85,7 +127,6 @@ function Roster({ onExpired, onChange }) {
     try {
       setRoster(await enqueue(() => syncRoster(mainCharacter)))
       setEditing(false)
-      setTarget('')
     } catch (err) {
       handleError(err)
     } finally {
@@ -167,26 +208,38 @@ function Roster({ onExpired, onChange }) {
     save(() => setMainCharacter(character.id))
   }
 
-  const check = (characterId, raidId, checked) => {
+  const changeRaid = (characterId, raidId, changes) => {
     setError('')
     setRoster((prev) => ({
       ...prev,
       characters: prev.characters.map((c) => (c.id !== characterId ? c : {
         ...c,
-        raids: c.raids.map((raid) => (raid.id === raidId ? { ...raid, done: checked } : raid)),
+        raids: c.raids.map((raid) => (raid.id === raidId ? { ...raid, ...changes } : raid)),
       })),
     }))
+  }
+
+  const showLevel = (characterId, raid, level, party) =>
+    changeRaid(characterId, raid.id, { level: level.id, name: `${raid.raidName} ${level.name}`, party })
+
+  const pickLevel = (characterId, raid, levelId) => {
+    const level = raid.levels.find((l) => l.id === levelId)
+    showLevel(characterId, raid, level, level.modes.length < 2 ? level.modes[0] === 'party' : raid.party)
+    save(() => setRaidLevel({ characterId, raidId: raid.id, level: levelId }))
+  }
+
+  const pickMode = (characterId, raid, party) => {
+    showLevel(characterId, raid, highestLevel(raid, party), party)
+    save(() => setRaidMode({ characterId, raidId: raid.id, party }))
+  }
+
+  const check = (characterId, raidId, checked) => {
+    changeRaid(characterId, raidId, { done: checked })
     const { weekStart } = roster
     save(() => setCheck({ characterId, raidId, checked, weekStart }))
   }
 
-  // 고른 캐릭터를 다시 누르면 뺀다. 입력하다 만 글자는 지운다
-  const toggle = (character) => {
-    setTarget((prev) => {
-      const picked = splitNames(prev).filter((picks) => roster.characters.some((c) => c.name === picks))
-      return (picked.includes(character) ? picked.filter((picks) => picks !== character) : [...picked, character]).join(', ')
-    })
-  }
+  const fold = (id) => setUnfolded((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
 
   const alert = error && <p className="error" role="alert">{error}</p>
 
@@ -199,17 +252,21 @@ function Roster({ onExpired, onChange }) {
   }
 
   const { characters, mainCharacter } = roster
-  const { clearLimit, resetAt } = roster
+  const { clearLimit } = roster
   const { homework, total, done } = homeworkOf(roster)
-  const others = characters.filter((c) => !c.raids)
-  const picked = splitNames(target)
+  const top = homework.slice(0, OPEN_COUNT)
+  const others = [...homework.slice(OPEN_COUNT), ...characters.filter((c) => !c.raids)]
   const cardProps = (c) => ({
     character: c,
+    clearLimit,
+    onCheck: check,
+    onLevel: pickLevel,
+    onMode: pickMode,
     isMain: c.name === mainCharacter,
     crownDisabled: syncing,
-    selected: picked.includes(c.name),
+    unfolded: unfolded.includes(c.id),
     onMain: makeMain,
-    onSelect: toggle,
+    onFold: fold,
   })
   const showForm = editing || characters.length === 0
 
@@ -231,7 +288,7 @@ function Roster({ onExpired, onChange }) {
           <h1>내 원정대</h1>
           {characters.length > 0 && (
             <p className="muted">
-              {characters.length}명 · 최고 레벨 {levelText.format(characters[0].itemLevel)} · {dateText.format(new Date(characters[0].updatedAt))} 갱신{refreshing && ' · 최신 정보 확인 중…'}
+              {characters.length}명 · {dateText.format(new Date(characters[0].updatedAt))} 갱신{refreshing && ' · 최신 정보 확인 중…'}
             </p>
           )}
         </div>
@@ -262,33 +319,16 @@ function Roster({ onExpired, onChange }) {
         </p>
       )}
 
-      {characters.length > 0 && (
-        <Advice
-          key={characters.map((c) => c.id).sort()[0]} // 다른 원정대로 바꿨을 때만 새로 그린다
-          advice={roster.advice}
-          onAdvice={(advice) => {
-            edits.current += 1
-            setRoster((prev) => ({ ...prev, advice }))
-          }}
-          characters={characters}
-          target={target}
-          onTarget={setTarget}
-          onToggle={toggle}
-          beforeAsk={() => queue.current}
-          onExpired={onExpired}
-        />
-      )}
-
       {homework.length > 0 && (
         <section>
           <div className="section-head">
             <h2>이번 주 숙제</h2>
             <progress value={done} max={total || 1} aria-label="이번 주 숙제 진행률" />
             <strong>{done} / {total}</strong>
-            <span className="muted" role="status">{saving > 0 ? '저장 중…' : `${resetText.format(new Date(resetAt))} 초기화`}</span>
+            <Gold className="gold-sum" gold={goldOf(homework.flatMap((c) => c.raids))} label="원정대 전체 이번 주 획득 골드" />
           </div>
-          <ul className="characters">
-            {homework.map((c) => <CharacterCard key={c.id} {...cardProps(c)} clearLimit={clearLimit} onCheck={check} />)}
+          <ul className="characters job-cards">
+            {top.map((c) => <CharacterCard key={c.id} {...cardProps(c)} />)}
           </ul>
         </section>
       )}
@@ -297,9 +337,10 @@ function Roster({ onExpired, onChange }) {
         <section>
           <div className="section-head">
             <h2>그 외 캐릭터</h2>
+            {homework.length > OPEN_COUNT && <span className="muted">카드를 누르면 숙제가 펼쳐져요.</span>}
           </div>
-          <ul className="characters">
-            {others.map((c) => <CharacterCard key={c.id} {...cardProps(c)} />)}
+          <ul className="characters job-cards folding">
+            {others.map((c) => <CharacterCard key={c.id} {...cardProps(c)} foldable />)}
           </ul>
         </section>
       )}

@@ -11,9 +11,9 @@ const localInput = (date) => new Date(date.getTime() - date.getTimezoneOffset() 
 
 function PartyForm({ options, onExpired }) {
   const { raids, capacities, characters } = options
-  const top = characters[0]?.itemLevel ?? 0
+  const top = Math.max(0, ...characters.map((c) => c.combatPower ?? 0))
   const [form, setForm] = useState({
-    raidId: raids.findLast((raid) => raid.minLevel <= top)?.id ?? raids[0].id,
+    raidId: raids.findLast((raid) => raid.minPower <= top)?.id ?? raids[0].id,
     characterId: '',
     title: '',
     content: '',
@@ -28,7 +28,7 @@ function PartyForm({ options, onExpired }) {
   const change = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const raid = raids.find((r) => r.id === form.raidId)
-  const available = characters.filter((c) => c.itemLevel >= raid.minLevel)
+  const available = characters.filter((c) => (c.combatPower ?? 0) >= raid.minPower)
   // 레이드를 바꿔서 갈 수 없게 된 캐릭터는 고르지 않은 것으로 본다
   const character = available.find((c) => c.id === form.characterId)
   const ready = character && form.title.trim() && form.content.trim() && form.startAt
@@ -53,12 +53,12 @@ function PartyForm({ options, onExpired }) {
     <form className="post-form" onSubmit={submit}>
       <label htmlFor="party-raid">레이드</label>
       <select id="party-raid" name="raidId" value={form.raidId} onChange={change}>
-        {raids.map((r) => <option key={r.id} value={r.id}>{r.name} ({r.minLevel})</option>)}
+        {raids.map((r) => <option key={r.id} value={r.id}>{r.name} (전투력 {r.minPower.toLocaleString()})</option>)}
       </select>
 
       {available.length > 0
         ? <CharacterChoice legend={`${raid.name}에 갈 캐릭터`} characters={available} value={character?.id} onChange={(characterId) => setForm({ ...form, characterId })} />
-        : <p className="empty">{raid.name}에 갈 수 있는 캐릭터가 없어요. 아이템 레벨 {raid.minLevel}부터 갈 수 있어요.</p>}
+        : <p className="empty">{raid.name}에 갈 수 있는 캐릭터가 없어요. 전투력 {raid.minPower.toLocaleString()}부터 갈 수 있어요.</p>}
       <p className="muted">{character ? `글쓴이는 ${character.name}(으)로 보여요.` : '고른 캐릭터의 이름이 글쓴이로 보여요.'}</p>
 
       <label htmlFor="party-title">제목</label>
@@ -69,11 +69,11 @@ function PartyForm({ options, onExpired }) {
       <div className="conditions">
         <div>
           <label htmlFor="party-level">최소 아이템 레벨</label>
-          <input id="party-level" name="minItemLevel" type="number" min={raid.minLevel} max="1000000" step="0.01" inputMode="decimal" placeholder={String(raid.minLevel)} value={form.minItemLevel} onChange={change} />
+          <input id="party-level" name="minItemLevel" type="number" min="0" max="1000000" step="0.01" inputMode="decimal" placeholder="조건 없음" value={form.minItemLevel} onChange={change} />
         </div>
         <div>
           <label htmlFor="party-power">최소 전투력</label>
-          <input id="party-power" name="minCombatPower" type="number" min="0" max="1000000" step="0.01" inputMode="decimal" placeholder="조건 없음" value={form.minCombatPower} onChange={change} />
+          <input id="party-power" name="minCombatPower" type="number" min={raid.minPower} max="1000000" step="0.01" inputMode="decimal" placeholder={String(raid.minPower)} value={form.minCombatPower} onChange={change} />
         </div>
         <div>
           <label htmlFor="party-capacity">모집 인원(나 포함)</label>

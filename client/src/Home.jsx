@@ -24,7 +24,7 @@ function Homework({ roster, error }) {
           <li key={c.id} className={c.done >= c.total ? 'finished' : undefined}>
             <strong>{c.name}</strong>
             <b>{c.done}/{c.total}</b>
-            <span className="muted">{c.done >= c.total ? '끝' : `남은 레이드: ${c.raids.filter((raid) => !raid.done).map((raid) => raid.name).join(', ')}`}</span>
+            <span className="muted">{c.done >= c.total ? '끝' : `${c.total - c.done}개 남음: ${c.raids.filter((raid) => !raid.done).map((raid) => raid.name).join(', ')}`}</span>
           </li>
         ))}
       </ul>
